@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>606 遊戲學習樂園｜Fang EduLab</title>
+<meta name="description" content="606班 Padlet Arcade 遊戲學習入口，集中各課國語遊戲，點選即可開始挑戰。">
+<style>
+:root{color-scheme:light;--ink:#253d34;--muted:#586d60;--green:#1f4a3b;--green2:#367258;--paper:#f4f5ed;--border:#d7dfd3;--gold:#f4d38b;--white:#fff;font-family:system-ui,-apple-system,"Microsoft JhengHei","PingFang TC",sans-serif;line-height:1.6;background:var(--paper);color:var(--ink)}
+*{box-sizing:border-box}body{margin:0}a{color:inherit}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c58d3d;outline-offset:3px}[hidden]{display:none!important}
+.top{background:var(--green);color:white}.inner{max-width:1080px;margin:0 auto;padding:0 24px}.nav{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff25}.brand{font-size:.88rem;font-weight:700;letter-spacing:.09em}.back{font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;padding:8px 0;min-height:44px;color:#e2eee5}.back:hover{text-decoration:underline}.hero{display:flex;flex-direction:column;gap:8px;padding:42px 0 45px;max-width:830px}.hero h1{font-size:clamp(2rem,5.7vw,3.5rem);line-height:1.13;margin:0;letter-spacing:-.04em}.hero p{margin:0;color:#dce9dc;font-size:1.05rem}.hero .class{font-size:.85rem;color:var(--gold);font-weight:700}
+main{padding:28px 0 50px}.controls{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-bottom:20px}.field{display:flex;flex-direction:column;gap:5px;font-size:.88rem;font-weight:650}.field input,.field select{width:100%;min-width:0;border:1px solid #aabbb0;border-radius:9px;background:white;color:var(--ink);padding:12px;min-height:46px}.field input::placeholder{color:#738177}.sectionhead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:8px 0 15px}.sectionhead h2{font-size:1.35rem;margin:0}.result{font-size:.9rem;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.game{display:flex;flex-direction:column;background:white;border:1px solid var(--border);border-radius:16px;overflow:hidden;min-width:0;box-shadow:0 4px 12px #213e2710}.cover{height:142px;position:relative;padding:19px;display:flex;align-items:flex-end;overflow:hidden;background:#dcebdc;color:#1d4b39}.cover:before,.cover:after{content:"";position:absolute;pointer-events:none;border:1px solid currentColor;opacity:.15;border-radius:50%}.cover:before{width:220px;height:220px;right:-40px;top:-100px}.cover:after{width:160px;height:160px;right:0;top:-68px}.cover strong{font-size:2.3rem;line-height:1.05;letter-spacing:-.045em;z-index:1}.cover.warm{background:#f6e4b8;color:#654d21}.cover.blue{background:#dce8f3;color:#2d4e68}.content{padding:18px;display:flex;flex-direction:column;flex:1}.subject{font-size:.77rem;color:var(--muted);font-weight:700;letter-spacing:.05em}.game h3{font-size:1.32rem;line-height:1.35;margin:7px 0 18px;overflow-wrap:anywhere}.play{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;background:var(--green);color:white;border-radius:9px;padding:11px 14px;min-height:46px;font-weight:700;margin-top:auto}.play:hover{background:var(--green2)}.play .arrow{font-size:1.15rem}.empty{background:white;border:1px dashed #aabbb0;border-radius:12px;padding:24px;text-align:center;color:var(--muted)}.tip{margin:23px 0 0;padding:13px 16px;border-radius:10px;background:#e8eee0;font-size:.9rem;color:#375440}.tip a{font-weight:650}.footer{padding:20px 0;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:30px 0 34px}}@media(max-width:520px){.inner{padding:0 15px}.hero h1{font-size:2rem}.grid{grid-template-columns:1fr;gap:13px}.controls{grid-template-columns:1fr;gap:8px}.cover{height:108px}.cover strong{font-size:2rem}.content{padding:15px}.game h3{margin-bottom:14px}.nav{min-height:56px}.brand{letter-spacing:.035em}.back{font-size:.83rem}main{padding:20px 0 34px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <nav class="nav" aria-label="班網導航">
+      <span class="brand">FANG EDULAB · 606</span>
+      <a class="back" href="https://fang-edulab.github.io/">← 返回班網首頁</a>
+    </nav>
+    <div class="hero">
+      <span class="class">六年六班｜自主學習</span>
+      <h1>606 遊戲學習樂園</h1>
+      <p>選擇課程，點選「開始遊戲」進行 Padlet Arcade 練習。</p>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="inner">
+    <div class="controls" aria-label="遊戲篩選">
+      <label class="field" for="search">搜尋遊戲
+        <input id="search" type="search" placeholder="輸入課名或關鍵字" autocomplete="off">
+      </label>
+      <label class="field" for="subject">科目
+        <select id="subject"><option value="">全部科目</option><option value="國語">國語</option></select>
+      </label>
+    </div>
+    <section aria-labelledby="game-title">
+      <div class="sectionhead">
+        <h2 id="game-title">學習遊戲</h2>
+        <span id="result" class="result" aria-live="polite">共 3 個遊戲</span>
+      </div>
+      <div id="games" class="grid">
+        <!-- 新增遊戲：複製任一完整 article，修改 data-subject、課次、名稱和 href。 -->
+        <article class="game" data-subject="國語">
+          <div class="cover"><strong>第10課</strong></div>
+          <div class="content">
+            <span class="subject">國語 · 戲術</span>
+            <h3>戲術｜遊戲一</h3>
+            <a class="play" href="https://arcade.padlet.com/game/4rwa4e8Rpq" target="_blank" rel="noopener noreferrer" aria-label="開始戲術遊戲一，在新分頁開啟">開始遊戲 <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="game" data-subject="國語">
+          <div class="cover warm"><strong>第10課</strong></div>
+          <div class="content">
+            <span class="subject">國語 · 戲術</span>
+            <h3>戲術｜遊戲二</h3>
+            <a class="play" href="https://arcade.padlet.com/game/AKEAPJdNK5" target="_blank" rel="noopener noreferrer" aria-label="開始戲術遊戲二，在新分頁開啟">開始遊戲 <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="game" data-subject="國語">
+          <div class="cover blue"><strong>第11–12課</strong></div>
+          <div class="content">
+            <span class="subject">國語 · 綜合複習</span>
+            <h3>紀念照 × 少年筆耕</h3>
+            <a class="play" href="https://arcade.padlet.com/game/qrvObmeAj1" target="_blank" rel="noopener noreferrer" aria-label="開始紀念照與少年筆耕遊戲，在新分頁開啟">開始遊戲 <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </div>
+      <div id="empty" class="empty" hidden>找不到符合條件的遊戲，請修改關鍵字或選擇其他科目。</div>
+    </section>
+    <p class="tip">遊戲將在新分頁開啟。完成後回到此分頁，就能繼續下一個挑戰。</p>
+  </div>
+</main>
+<footer class="footer"><div class="inner">© 2026 Fang EduLab 芳老師教育創新實驗室</div></footer>
+<script>
+(function(){
+  'use strict';
+  const cards=Array.from(document.querySelectorAll('#games .game'));
+  const search=document.getElementById('search');
+  const subject=document.getElementById('subject');
+  const result=document.getElementById('result');
+  const empty=document.getElementById('empty');
+  const subjects=[...new Set(cards.map(card=>card.dataset.subject).filter(Boolean))];
+  subject.replaceChildren(new Option('全部科目',''),...subjects.map(s=>new Option(s,s)));
+  function filter(){
+    const q=search.value.trim().toLowerCase();
+    let shown=0;
+    cards.forEach(card=>{
+      const matchesSubject=!subject.value||card.dataset.subject===subject.value;
+      const matchesText=!q||card.textContent.toLowerCase().includes(q);
+      const yes=matchesSubject&&matchesText;
+      card.hidden=!yes;
+      if(yes)shown++;
+    });
+    result.textContent='顯示 '+shown+'／'+cards.length+' 個遊戲';
+    empty.hidden=shown!==0;
+  }
+  search.addEventListener('input',filter);
+  subject.addEventListener('change',filter);
+  filter();
+})();
+</script>
+</body>
+</html>
