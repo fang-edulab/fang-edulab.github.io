@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fang EduLab 芳老師教育創新實驗室 V1.0</title>
+<title>Fang EduLab 芳老師教育創新實驗室 V1.1</title>
 <meta name="description" content="臺灣國小教師的教學資源入口與教育專業成果展示">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +42,15 @@ dialog{margin:auto;width:min(92vw,480px);max-height:85vh;border:0;border-radius:
 dialog::backdrop{background:#2e3a3099}
 dialog ul{margin:12px 0 20px;padding-left:1.3em}
 footer{background:var(--deep);color:#f8f5ec;padding:32px 0 calc(32px + env(safe-area-inset-bottom));font-size:.9rem}
-@media(max-width:700px){
+.panel{background:var(--card);border:1px solid #d5ddcc;border-radius:16px;padding:22px}
+.panel+.panel{margin-top:14px}
+.panel ul{padding-left:1.3em}
+.check label{display:flex;gap:12px;align-items:center;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--deep);flex:none}
+a.room{text-decoration:none;color:var(--ink)}
+a.room strong{color:var(--deep);font-size:1.2rem}
+.updated{margin-top:20px;font-size:.9rem}
+@media(max-width:860px){
 .js #menu{display:block}
 .js nav{display:none;width:100%;padding-bottom:12px}
 .js nav.open{display:block}
@@ -57,14 +65,39 @@ nav a{display:block;margin:0}
 <header><div class="wrap">
 <a class="brand" href="#top">Fang EduLab</a>
 <button id="menu" aria-expanded="false" aria-controls="nav">選單</button>
-<nav id="nav" aria-label="主選單"><a href="#rooms">教學資源</a><a href="#works">專業成果</a><a href="#about">關於本站</a></nav>
+<nav id="nav" aria-label="主選單"><a href="#homework">今日功課</a><a href="#self">606自學</a><a href="#links">學習資源</a><a href="#rooms">教學資源</a><a href="#works">專業成果</a><a href="#about">關於本站</a></nav>
 </div></header>
 <main id="top">
 <div class="hero"><div class="wrap">
 <h1>芳老師<br>教育創新實驗室</h1>
-<p>Fang EduLab V1.0。給國小教師的教學資源入口，也記錄課堂裡的嘗試、研究與成長。</p>
+<p>Fang EduLab V1.1。給國小教師的教學資源入口，也記錄課堂裡的嘗試、研究與成長。</p>
 <a class="cta" href="#rooms">看看六間研究室</a>
 </div></div>
+<section id="homework"><div class="wrap">
+<h2>每日功課公告</h2>
+<div id="hw" aria-live="polite"></div>
+</div></section>
+<section id="self" style="background:var(--pale)"><div class="wrap">
+<h2>606 自主學習專區</h2>
+<div class="panel check">
+<p>照著四個步驟完成今天的自主學習。勾選不會儲存，重新整理後會清空。</p>
+<label><input type="checkbox">訂目標：今天想學會什麼？</label>
+<label><input type="checkbox">選資源：挑一個下方的學習網站或一本書</label>
+<label><input type="checkbox">做練習：專心 20 分鐘，在自己的筆記本記錄</label>
+<label><input type="checkbox">想一想：我學會了什麼？哪裡還不懂？</label>
+<p id="done" role="status">已完成 0／4 步</p>
+</div>
+</div></section>
+<section id="links"><div class="wrap">
+<h2>學習資源入口</h2>
+<p>以下是校外網站，會開新分頁；部分功能可能需要帳號。</p>
+<div class="grid">
+<a class="room" href="https://adl.edu.tw/" target="_blank" rel="noopener"><strong>國語</strong>教育部因材網（開新分頁）</a>
+<a class="room" href="https://www.junyiacademy.org/" target="_blank" rel="noopener"><strong>數學</strong>均一教育平台（開新分頁）</a>
+<a class="room" href="https://children.moc.gov.tw/index" target="_blank" rel="noopener"><strong>閱讀</strong>文化部兒童文化館（開新分頁）</a>
+<a class="room" href="https://crc.sfaa.gov.tw/" target="_blank" rel="noopener"><strong>公民</strong>兒童權利公約資訊網（開新分頁）</a>
+</div>
+</div></section>
 <section id="rooms"><div class="wrap">
 <h2>六間研究室</h2>
 <div class="filters" role="group" aria-label="分類篩選">
@@ -87,16 +120,21 @@ nav a{display:block;margin:0}
 </div></section>
 <section id="about"><div class="wrap">
 <h2>關於本站</h2>
-<p>本站是教學資源與專業成果的展示入口，目前為 V1.0。不需登入，不蒐集、不展示任何學生個人資料。</p>
+<p>本站是教學資源與專業成果的展示入口，目前為 V1.1。瀏覽本站不需登入，不蒐集、不展示任何學生個人資料。</p>
 </div></section>
 </main>
-<footer><div class="wrap">© <span id="year">2026</span> Fang EduLab 芳老師教育創新實驗室</div></footer>
+<footer><div class="wrap"><p>最後更新日期：<time datetime="2026-12-27">2026 年 12 月 27 日</time></p>© <span id="year">2026</span> Fang EduLab 芳老師教育創新實驗室</div></footer>
 <dialog id="dlg" aria-labelledby="dt">
 <h3 id="dt"></h3><p id="dd"></p><ul id="dl"></ul>
 <button id="close">關閉</button>
 </dialog>
 <script>
 /* 子網站完成後，把網址填入 url（例如 'math/'），狀態會自動改為「已開放」 */
+/* ===== 每天只要改這裡 =====
+   date 寫 '年-月-日'；items 每項功課一行。公開網頁請勿寫學生姓名、座號或成績。
+   範例：{date:'2027-01-04', items:['國語：（內容）','數學：（內容）']}  */
+const homework={date:'', items:[]};
+/* 改完功課後，也請更新頁尾的「最後更新日期」 */
 const rooms=[
 {name:'國語學習與閱讀',cat:'learn',url:'',desc:'從字詞到篇章，培養讀懂與表達的能力。',plan:['閱讀理解策略','字詞與寫作練習','班級共讀書單']},
 {name:'數學研究所',cat:'learn',url:'',desc:'用圖像與操作，看見題目裡的數量關係。',plan:['線段圖解題','數量關係練習','生活情境題']},
@@ -126,6 +164,21 @@ const menu=$('#menu'),nav=$('#nav');
 const setMenu=o=>{nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o)};
 menu.onclick=()=>setMenu(!nav.classList.contains('open'));
 nav.onclick=e=>{if(e.target.tagName==='A')setMenu(false)};
+(()=>{
+ const box=document.getElementById('hw'), n=new Date();
+ const today=[n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+ const p=document.createElement('div');p.className='panel';
+ const h=document.createElement('h3');
+ if(!homework.items.length){h.textContent='目前沒有功課公告';p.append(h)}
+ else{
+  h.textContent=(homework.date===today?'今日功課 ':'最近一次公告 ')+homework.date;
+  const u=document.createElement('ul');
+  homework.items.forEach(t=>{const li=document.createElement('li');li.textContent=t;u.append(li)});
+  p.append(h,u)}
+ box.append(p);
+})();
+const checks=[...document.querySelectorAll('.check input')];
+checks.forEach(c=>{c.checked=false;c.onchange=()=>$('#done').textContent=`已完成 ${checks.filter(x=>x.checked).length}／4 步`});
 $('#year').textContent=new Date().getFullYear();
 </script>
 </body>
