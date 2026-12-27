@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fang EduLab 芳老師教育創新實驗室 V1.0</title>
+<meta name="description" content="臺灣國小教師的教學資源入口與教育專業成果展示">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f5ec;--card:#fffdf7;--sage:#8fa68a;--deep:#3f5c48;--pale:#e3eadc;--ink:#2e3a30;--sun:#e8c872}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",PMingLiU,serif;line-height:1.4}
+.wrap{max-width:1040px;margin:auto;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--pale);padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:64px}
+.brand{font-weight:700;color:var(--deep);text-decoration:none}
+nav a{color:var(--ink);text-decoration:none;margin-left:24px;display:inline-block;padding:8px 0}
+button{font:inherit;cursor:pointer;min-height:44px;padding:4px 18px;border:1.5px solid var(--deep);border-radius:99px;background:transparent;color:var(--deep)}
+:focus-visible{outline:3px solid #b7791f;outline-offset:3px}
+#menu{display:none}
+.hero{background-color:var(--pale);background-image:linear-gradient(#8fa68a38 1px,transparent 1px),linear-gradient(90deg,#8fa68a38 1px,transparent 1px);background-size:32px 32px;padding:72px 0}
+h1{font-size:clamp(2rem,6vw,3.5rem);color:var(--deep)}
+.hero p{max-width:34em;margin:16px 0 24px}
+.cta{display:inline-block;background:var(--deep);color:#fff;padding:10px 26px;border-radius:99px;text-decoration:none}
+section{padding:56px 0}
+h2{font-size:1.7rem;color:var(--deep);margin-bottom:16px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.filters button[aria-pressed=true]{background:var(--deep);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.room{background:var(--card);border:1px solid #d5ddcc;border-top:10px solid var(--sage);border-radius:6px 6px 18px 18px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.room[hidden]{display:none}
+.room h3{font-size:1.25rem}
+.room p{flex:1}
+.tag{font-size:.85rem;background:#f6e7bd;border-radius:4px;padding:0 10px}
+.tag.on{background:var(--pale)}
+ul.show{list-style:none;padding:0}
+.show li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid #d5ddcc}
+.show .tag{white-space:nowrap}
+dialog{margin:auto;width:min(92vw,480px);max-height:85vh;border:0;border-radius:16px;padding:28px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#2e3a3099}
+dialog ul{margin:12px 0 20px;padding-left:1.3em}
+footer{background:var(--deep);color:#f8f5ec;padding:32px 0 calc(32px + env(safe-area-inset-bottom));font-size:.9rem}
+@media(max-width:700px){
+.js #menu{display:block}
+.js nav{display:none;width:100%;padding-bottom:12px}
+.js nav.open{display:block}
+nav a{display:block;margin:0}
+.hero{padding:48px 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<header><div class="wrap">
+<a class="brand" href="#top">Fang EduLab</a>
+<button id="menu" aria-expanded="false" aria-controls="nav">選單</button>
+<nav id="nav" aria-label="主選單"><a href="#rooms">教學資源</a><a href="#works">專業成果</a><a href="#about">關於本站</a></nav>
+</div></header>
+<main id="top">
+<div class="hero"><div class="wrap">
+<h1>芳老師<br>教育創新實驗室</h1>
+<p>Fang EduLab V1.0。給國小教師的教學資源入口，也記錄課堂裡的嘗試、研究與成長。</p>
+<a class="cta" href="#rooms">看看六間研究室</a>
+</div></div>
+<section id="rooms"><div class="wrap">
+<h2>六間研究室</h2>
+<div class="filters" role="group" aria-label="分類篩選">
+<button data-f="all" aria-pressed="true">全部</button>
+<button data-f="learn" aria-pressed="false">學科學習</button>
+<button data-f="life" aria-pressed="false">素養教育</button>
+<button data-f="teacher" aria-pressed="false">教師專業</button>
+</div>
+<div class="grid" id="grid"></div>
+<noscript>請啟用 JavaScript 以顯示六大功能。</noscript>
+</div></section>
+<section id="works" style="background:var(--card)"><div class="wrap">
+<h2>教育專業成果</h2>
+<ul class="show">
+<li><span>教案與課程設計</span><span class="tag">籌備中</span></li>
+<li><span>教學行動研究</span><span class="tag">籌備中</span></li>
+<li><span>研習分享與講座</span><span class="tag">籌備中</span></li>
+<li><span>專業社群與成長紀錄</span><span class="tag">籌備中</span></li>
+</ul>
+</div></section>
+<section id="about"><div class="wrap">
+<h2>關於本站</h2>
+<p>本站是教學資源與專業成果的展示入口，目前為 V1.0。不需登入，不蒐集、不展示任何學生個人資料。</p>
+</div></section>
+</main>
+<footer><div class="wrap">© <span id="year">2026</span> Fang EduLab 芳老師教育創新實驗室</div></footer>
+<dialog id="dlg" aria-labelledby="dt">
+<h3 id="dt"></h3><p id="dd"></p><ul id="dl"></ul>
+<button id="close">關閉</button>
+</dialog>
+<script>
+/* 子網站完成後，把網址填入 url（例如 'math/'），狀態會自動改為「已開放」 */
+const rooms=[
+{name:'國語學習與閱讀',cat:'learn',url:'',desc:'從字詞到篇章，培養讀懂與表達的能力。',plan:['閱讀理解策略','字詞與寫作練習','班級共讀書單']},
+{name:'數學研究所',cat:'learn',url:'',desc:'用圖像與操作，看見題目裡的數量關係。',plan:['線段圖解題','數量關係練習','生活情境題']},
+{name:'SEL 社會情緒學習',cat:'life',url:'',desc:'認識情緒、經營關係，做負責任的決定。',plan:['情緒詞彙活動','班級對話引導','合作任務設計']},
+{name:'SDGs 地球公民',cat:'life',url:'',desc:'從校園出發，關心永續發展的全球議題。',plan:['永續目標導覽','校園行動專題','跨領域教案']},
+{name:'Teacher Life 教師智慧行事曆',cat:'teacher',url:'',desc:'整理學期節奏，讓備課與生活都有餘裕。',plan:['學期重要日程','備課與行政提醒','教師自我照顧']},
+{name:'教學研究與專業成長',cat:'teacher',url:'',desc:'把課堂觀察化為研究，持續精進教學。',plan:['行動研究紀錄','研習筆記','教學反思']}];
+const $=s=>document.querySelector(s), grid=$('#grid'), dlg=$('#dlg');
+rooms.forEach(r=>{
+ const c=document.createElement('article');c.className='room';c.dataset.cat=r.cat;
+ c.innerHTML=`<span class="tag${r.url?' on':''}">${r.url?'已開放':'籌備中'}</span><h3>${r.name}</h3><p>${r.desc}</p>`;
+ const b=document.createElement(r.url?'a':'button');
+ if(r.url){b.href=r.url;b.className='cta';b.textContent='進入網站'}
+ else{b.textContent='查看規劃內容';b.onclick=()=>{
+  $('#dt').textContent=r.name;$('#dd').textContent='籌備中，預計規劃：';
+  $('#dl').innerHTML=r.plan.map(x=>`<li>${x}</li>`).join('');
+  dlg.showModal?dlg.showModal():alert(r.name+'（籌備中）\n'+r.plan.join('、'))}}
+ c.append(b);grid.append(c);
+});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ grid.querySelectorAll('.room').forEach(c=>c.hidden=b.dataset.f!=='all'&&c.dataset.cat!==b.dataset.f);
+});
+$('#close').onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}};
+const menu=$('#menu'),nav=$('#nav');
+const setMenu=o=>{nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o)};
+menu.onclick=()=>setMenu(!nav.classList.contains('open'));
+nav.onclick=e=>{if(e.target.tagName==='A')setMenu(false)};
+$('#year').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
