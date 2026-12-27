@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>606 每日功課</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;color:#183e34;background:#f3f6f1;line-height:1.6}
+*{box-sizing:border-box}body{margin:0}header{background:#1e493e;color:white;padding:28px 20px}main,.head{max-width:900px;margin:auto}main{padding:18px 15px}h1{font-size:clamp(1.6rem,5vw,2.2rem);margin:4px 0}h2{font-size:1.25rem;margin:0 0 10px}.brand{font-size:.8rem;letter-spacing:.14em;color:#c7e5d6}.subtitle{color:#dceee4;font-size:.94rem}p{margin:0 0 12px}button,select,a{font:inherit}button,select,.link{border:1px solid #adc7ba;border-radius:10px;background:white;color:#184b3b;padding:10px 14px;min-height:44px}button{cursor:pointer;font-weight:650}button:disabled{opacity:.5}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #88bca8;outline-offset:2px}.link{text-decoration:none;display:inline-flex;align-items:center}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar button{background:#286452;color:white}.status{font-size:.9rem;padding:11px 14px;border-radius:10px;background:#e2eee4;margin:0 0 14px;overflow-wrap:anywhere}.status.warn{background:#fff0d3;color:#76501e}.status.error{background:#fde6e2;color:#8d332b}.panel{background:white;border:1px solid #d8e4da;border-radius:15px;padding:20px;box-shadow:0 3px 10px #173d3507;margin-bottom:15px}.date{font-size:1.42rem;font-weight:750;color:#214d3e}.date-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}.date-select select{flex:1;min-width:200px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#f7faf7;border:1px solid #d9e8dd;border-radius:12px;padding:15px;min-width:0}.card strong{display:block;color:#245c49;font-size:.9rem;margin-bottom:6px}.card div{white-space:pre-wrap;overflow-wrap:anywhere}.card.wide{grid-column:1/-1}.small{color:#536b61;font-size:.85rem}.fallback iframe{width:100%;height:460px;border:1px solid #d8e4da;border-radius:8px;background:white}.fallback a{color:#185b45}.footer{font-size:.82rem;color:#536b61;padding-bottom:28px}[hidden]{display:none!important}@media(max-width:550px){.cards{grid-template-columns:1fr}.panel{padding:14px}.date-select select{min-width:150px}.fallback iframe{height:430px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand">FANG EDULAB · 606</div><h1>606 每日功課</h1><div class="subtitle">六年六班｜功課與公開提醒事項</div></div></header>
+<main>
+<div class="toolbar"><button type="button" id="refresh" disabled>重新整理公告</button><a class="link" id="source" target="_blank" rel="noopener noreferrer" hidden>開啟原始公告</a></div>
+<div id="status" class="status" role="status" aria-live="polite">正在準備公告…</div>
+<section class="panel" id="native" hidden>
+<div class="date-select"><label for="date">選擇公告日期</label><select id="date"></select></div>
+<h2 id="heading" class="date"></h2><p id="updated" class="small"></p><div class="cards" id="cards"></div>
+</section>
+<section class="panel fallback" id="fallback" hidden><h2>公開公告表</h2><p class="small">目前改用 Google 公開表格顯示。若畫面未載入，請點「開啟原始公告」。</p><iframe id="frame" title="606 公開功課公告" referrerpolicy="no-referrer"></iframe></section>
+<section id="empty" class="panel" hidden>目前沒有已發布的功課公告。</section>
+<footer class="footer">本頁只顯示公開資訊，無須登入。開啟期間每 60 秒嘗試重新讀取；Google 資料發布可能有數分鐘延遲。</footer>
+</main>
+<script>
+"use strict";
+// ===== 唯一需要填寫的設定：只貼「606學生公告_公開資料庫」發布到網路的網頁網址 =====
+const PUBLISHED_WEB_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS8Bpp4q5pljl4mLl1aTZ7OEZUTfJ3iaJJp8v3Uly3YkdpgvMj7cP2qvbm4RwjzLii74fruE8h9Wnj4/pubhtml?gid=0&single=true";
+// ===================================================================================
+const HEADERS=["日期","星期","國語功課","數學功課","閱讀任務","其他功課","提醒事項","更新時間"];
+const $=id=>document.getElementById(id);
+let records=[],busy=false,urls=null,mode="",lastRead="";
+function makeUrls(value){
+  const u=new URL(value.trim());
+  if(u.origin!=="https://docs.google.com"||!/^\/spreadsheets\/d\/(?:e\/)?[A-Za-z0-9_-]+\/pubhtml\/?$/.test(u.pathname))throw new Error("請使用公開試算表「發布到網路」的網頁網址（pubhtml），不是 /edit 或教師後台網址。");
+  const web=new URL(u.href);web.hash="";web.searchParams.set("widget","false");web.searchParams.set("headers","false");
+  const csv=new URL(u.href);csv.hash="";csv.pathname=csv.pathname.replace(/pubhtml\/?$/,"pub");csv.searchParams.delete("widget");csv.searchParams.delete("headers");csv.searchParams.set("output","csv");return {web:web.href,csv:csv.href};
+}
+function fresh(s){const u=new URL(s);u.searchParams.set("_t",String(Date.now()));return u.href}
+function setStatus(s,t=""){ $("status").textContent=s;$("status").className="status"+(t?" "+t:""); }
+function show(id,b){$(id).hidden=!b}
+function parseCSV(text){
+  const s=text.replace(/^\uFEFF/,"");let rows=[],row=[],cell="",quoted=false,closed=false;
+  const endCell=()=>{row.push(cell);cell="";closed=false};
+  const endRow=()=>{endCell();rows.push(row);row=[]};
+  for(let i=0;i<s.length;i++){
+    const c=s[i];
+    if(quoted){if(c==='"'){if(s[i+1]==='"'){cell+='"';i++}else{quoted=false;closed=true}}else cell+=c;continue}
+    if(c==='"'){if(cell||closed)throw Error("CSV 引號格式錯誤");quoted=true;continue}
+    if(c===','){endCell();continue}
+    if(c==="\n"||c==="\r"){if(c==="\r"&&s[i+1]==="\n")i++;endRow();continue}
+    if(closed)throw Error("CSV 欄位格式錯誤");cell+=c;
+  }
+  if(quoted)throw Error("CSV 未關閉引號");
+  if(cell||row.length||closed)endRow();return rows.filter(r=>r.some(x=>x.trim()));
+}
+function normDate(s){
+  const m=/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(s.trim());
+  if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3],dt=new Date(Date.UTC(y,mo-1,d));if(y<1900||y>2100||dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;
+  return m[1]+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+}
+function decode(text){
+  const rows=parseCSV(text);
+  if(!rows.length||HEADERS.some((h,i)=>rows[0][i]?.trim()!==h)||rows[0].length!==8)throw Error("公告欄位不符");
+  const out=rows.slice(1).map(r=>{const date=normDate(r[0]||"");if(!date||r.length!==8)throw Error("公告資料格式不符");return {date,day:r[1],values:r.slice(2,7),updated:r[7]}});
+  if(new Set(out.map(r=>r.date)).size!==out.length)throw Error("公告日期重複");
+  return out.sort((a,b)=>b.date.localeCompare(a.date));
+}
+function render(){
+  const old=$("date").value;
+  $("date").replaceChildren();
+  records.forEach(r=>{const o=document.createElement("option");o.value=r.date;o.textContent=r.date+" "+r.day;$("date").append(o)});
+  if(records.some(r=>r.date===old))$("date").value=old;
+  show("native",records.length>0);show("empty",records.length===0);show("fallback",false);mode="native";draw();
+}
+function draw(){
+  const r=records.find(x=>x.date===$("date").value);if(!r)return;
+  $("heading").textContent=r.date+" "+r.day;
+  $("updated").textContent=r.updated?"教師資料更新："+r.updated:"教師資料更新時間未提供";
+  const host=$("cards");host.replaceChildren();
+  r.values.forEach((v,i)=>{const d=document.createElement("article");d.className="card"+(i===4?" wide":"");const h=document.createElement("strong");h.textContent=HEADERS[i+2];const t=document.createElement("div");t.textContent=v.trim()||"無";d.append(h,t);host.append(d)});
+}
+function fallback(){
+  show("native",false);show("empty",false);show("fallback",true);mode="fallback";
+  $("frame").src=fresh(urls.web);
+  setStatus("目前無法直接讀取 CSV，改用公開表格。若表格未載入，請開啟原始公告；這不代表確認同步成功。","warn");
+}
+async function refresh(){
+  if(busy||!urls)return;busy=true;$("refresh").disabled=true;
+  if(!lastRead)setStatus("正在讀取公開公告…");
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try{
+    const r=await fetch(fresh(urls.csv),{cache:"no-store",credentials:"omit",signal:controller.signal});
+    if(!r.ok)throw Error("資料讀取失敗");
+    const parsed=decode(await r.text());
+    records=parsed;lastRead=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
+    render();setStatus("最近成功讀取 "+lastRead+"（Google 發布可能延遲）");
+  }catch(e){
+    // 公開 CSV 遇到跨來源限制或資料格式異常時，使用官方網頁發布的嵌入備援。
+    fallback();
+  }finally{clearTimeout(timer);busy=false;$("refresh").disabled=false}
+}
+$("date").addEventListener("change",draw);$("refresh").addEventListener("click",refresh);
+try{
+  urls=makeUrls(PUBLISHED_WEB_URL);$("source").href=urls.web;show("source",true);refresh();
+  setInterval(()=>{if(!document.hidden)refresh()},60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+}catch(e){setStatus("尚未設定公開公告資料來源。請教師完成網頁設定。","warn");}
+</script>
+</body>
+</html>
