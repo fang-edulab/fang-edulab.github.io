@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+<title>地球公民你我他 I｜iPad 小組共作互動系統（分組連結＋PDF 匯出版）</title>
+<style>
+  :root {
+    --navy: #17375e;
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+
+    --theme-main: #1b4f72;
+    --theme-bg: #ebf5fb;
+    --theme-acc: #2e86c1;
+
+    --blue-main: #1b4f72;
+    --blue-bg: #ebf5fb;
+    --blue-acc: #2e86c1;
+
+    --green-main: #1e6b47;
+    --green-bg: #e9f7ef;
+    --green-acc: #27ae60;
+
+    --amber-main: #7e5109;
+    --amber-bg: #fef9e7;
+    --amber-acc: #d68910;
+
+    --coral: #c0392b;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+
+  .brand-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+
+  .brand-sub {
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: #38bdf8; color: #0f172a; }
+  .btn-success { background: #34d399; color: #064e3b; }
+  .btn-warn { background: #fbbf24; color: #451a03; }
+  .btn-light { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+  .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 8px; }
+
+  .group-bar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .group-pill {
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .group-pill.active {
+    background: var(--theme-main);
+    border-color: var(--theme-main);
+    color: #fff;
+  }
+
+  .group-pill.overview-pill.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+
+  .container {
+    max-width: 1220px;
+    margin: 16px auto 48px;
+    padding: 0 16px;
+  }
+
+  .link-strip {
+    background: var(--theme-bg);
+    border: 2px solid var(--theme-acc);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .link-box-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 520px;
+  }
+
+  .link-label {
+    font-weight: 800;
+    color: var(--theme-main);
+    font-size: 0.95rem;
+  }
+
+  .link-input {
+    flex: 1 1 280px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--theme-acc);
+    background: #fff;
+    font-size: 0.88rem;
+    color: #0f172a;
+    font-family: monospace;
+  }
+
+  .banner {
+    background: var(--theme-bg);
+    border-left: 6px solid var(--theme-main);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .banner h1 {
+    margin: 0 0 4px;
+    font-size: 1.45rem;
+    color: var(--theme-main);
+  }
+
+  .banner p {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.96rem;
+  }
+
+  .save-badge {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--theme-main);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 760px) {
+    .roles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .role-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px;
+  }
+
+  .role-box label {
+    display: block;
+    font-weight: 800;
+    font-size: 0.92rem;
+    margin-bottom: 6px;
+    color: var(--theme-main);
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fff;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--theme-acc);
+    box-shadow: 0 0 0 3px rgba(46, 134, 193, 0.15);
+  }
+
+  textarea { min-height: 78px; resize: vertical; }
+
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 0.96rem;
+  }
+
+  .check-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--theme-main);
+    cursor: pointer;
+  }
+
+  .starters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .starter-chip {
+    background: var(--theme-bg);
+    color: var(--theme-main);
+    border: 1px solid var(--theme-acc);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .canvas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .color-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+  }
+
+  .color-dot.active { border-color: #0f172a; transform: scale(1.12); }
+
+  canvas.poster-canvas {
+    width: 100%;
+    height: 300px;
+    border: 2.5px dashed var(--theme-acc);
+    border-radius: 14px;
+    background: #ffffff;
+    touch-action: none;
+    display: block;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+
+  .ov-card {
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 16px;
+    break-inside: avoid;
+  }
+
+  .ov-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .ov-title { font-size: 1.12rem; font-weight: 800; }
+
+  .ov-img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    margin-top: 8px;
+  }
+
+  .links-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 0.9rem;
+  }
+
+  .links-table th, .links-table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+    word-break: break-all;
+  }
+
+  .links-table th {
+    background: #f1f5f9;
+    font-weight: 800;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+
+  .modal-backdrop.show { display: flex; }
+
+  .modal-panel {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 820px;
+    width: 100%;
+    max-height: 88vh;
+    overflow: auto;
+    padding: 22px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  }
+
+  .hidden { display: none !important; }
+
+  @media print {
+    body { background: #fff; }
+    .topbar, .group-bar, .link-strip, .no-print { display: none !important; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .overview-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .ov-card { border: 1.5px solid #475569; padding: 12px; }
+    .card { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="brand-title">🌏 地球公民你我他 I｜iPad 小組共作互動系統</div>
+    <div class="brand-sub">國立臺東大學附設實驗國民小學 115 學年度・六年級校訂課程（分組專屬連結 ＋ 一鍵列印／AirDrop PDF）</div>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn btn-warn" onclick="openLinksModal()">🔗 6 組專屬連結總表</button>
+    <button type="button" class="btn btn-success" onclick="printAsPdf()">🖨️ 列印／存成 PDF（AirDrop）</button>
+    <button type="button" class="btn btn-primary" onclick="openSummaryModal()">📋 評鑑總結匯出</button>
+  </div>
+</div>
+
+<div class="group-bar" id="groupBar"></div>
+
+<div class="container">
+  <div class="link-strip" id="groupLinkStrip">
+    <div class="link-box-group">
+      <span class="link-label" id="activeGroupLinkLabel">🔗 第 1 組專屬連結：</span>
+      <input type="text" id="activeGroupUrlInput" class="link-input" readonly />
+      <button type="button" class="btn btn-light btn-sm" onclick="copyCurrentGroupUrl()">複製本組連結</button>
+      <button type="button" class="btn btn-light btn-sm" onclick="switchToOverview()">查看全班總覽並匯出 PDF</button>
+    </div>
+    <div style="font-size:0.84rem; color:#334155;">
+      💡 開啟分組連結會直接鎖定該組畫面，方便每組 iPad 獨立操作；完成後切到「全班總覽」即可列印成 PDF 透過 AirDrop 傳給老師。
+    </div>
+  </div>
+
+  <!-- SINGLE GROUP WORKSPACE -->
+  <div id="groupWorkspace">
+    <div class="banner" id="themeBanner">
+      <div>
+        <h1 id="bannerTitle">第 1 組｜主題 A：海岸與減塑</h1>
+        <p id="bannerDesc">對應目標：SDG 12 責任消費與生產、SDG 14 保育海洋生態</p>
+      </div>
+      <div class="save-badge" id="saveStatus">✓ 已自動儲存於本機</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>👥 小組 4 人角色分工（填座號或名字）</span>
+        <span style="font-size:0.86rem; color:var(--muted); font-weight:600;">建議先分工 2 分鐘再開始作答</span>
+      </div>
+      <div class="roles-grid">
+        <div class="role-box">
+          <label for="roleLeader">👑 組長（進度＆報告）</label>
+          <input type="text" id="roleLeader" placeholder="例如：3號" oninput="onFieldChange()" />
+        </div>
+        <div class="role-box">
+          <label for="roleRecorder">✍️ 記錄員（主筆）</label>
+          <input type="text" id="roleRecorder" placeholder="例如：8號" oninput="onFieldChange()" />
+        </div>
+        <div class="role-box">
+          <label for="roleArtist">🎨 視覺長（海報美編）</label>
+          <input type="text" id="roleArtist" placeholder="例如：14號" oninput="onFieldChange()" />
+        </div>
+        <div class="role-box">
+          <label for="roleAction">🚀 行動長（微行動提案）</label>
+          <input type="text" id="roleAction" placeholder="例如：21號" oninput="onFieldChange()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🔍 懶人包重點與影片線索</span>
+        <a id="videoLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-sm">▶ 開啟主題影片參考</a>
+      </div>
+      <div id="lazyPackPoints" style="font-size:0.98rem;"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>📌 任務一：現況觀察與原因分析</span></div>
+        <div id="task1Checklist" class="checklist"></div>
+        <label for="task1Notes" style="font-weight:700; display:block; margin-bottom:6px;">小組觀察與原因補充：</label>
+        <textarea id="task1Notes" placeholder="寫下你們觀察到的現象、原因或疑問..." oninput="onFieldChange()"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🚀 任務二：六年級微行動提案（2 個做得到的行動）</span></div>
+        <label for="action1" style="font-weight:700; display:block; margin-bottom:6px;">行動 1（校園／台東日常可實踐）：</label>
+        <input type="text" id="action1" style="margin-bottom:12px;" placeholder="例如：自備環保水壺買飲料，主動說不用吸管與塑膠袋" oninput="onFieldChange()" />
+        <label for="action2" style="font-weight:700; display:block; margin-bottom:6px;">行動 2（教室／家裡可延續）：</label>
+        <textarea id="action2" placeholder="寫下第二個具體行動與做法..." oninput="onFieldChange()"></textarea>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>💬 任務三：學習省思與心聲（對應評鑑發表）</span></div>
+
+        <label for="refImpressed" style="font-weight:700; display:block; margin-bottom:4px;">1. 印象深刻的……</label>
+        <div class="starters">
+          <button type="button" class="starter-chip" onclick="insertStarter('refImpressed', '我們原本以為……，探究後才發現……，原來跟台東生活這麼有關！')">＋ 句型：原本以為……才發現……</button>
+        </div>
+        <textarea id="refImpressed" style="margin-bottom:12px;" oninput="onFieldChange()"></textarea>
+
+        <label for="refProud" style="font-weight:700; display:block; margin-bottom:4px;">2. 最有成就感的……</label>
+        <div class="starters">
+          <button type="button" class="starter-chip" onclick="insertStarter('refProud', '我們小組分工合作，一起想出做得到的微行動，並把海報重點畫得很清楚！')">＋ 句型：分工合作想出行動……</button>
+        </div>
+        <textarea id="refProud" style="margin-bottom:12px;" oninput="onFieldChange()"></textarea>
+
+        <label for="refBetter" style="font-weight:700; display:block; margin-bottom:4px;">3. 未來還想做得更好的……</label>
+        <div class="starters">
+          <button type="button" class="starter-chip" onclick="insertStarter('refBetter', '下次想更精準分配討論與畫圖時間，並持續追蹤一兩週看看有沒有做到！')">＋ 句型：精準分配時間＋行動追蹤……</button>
+        </div>
+        <textarea id="refBetter" oninput="onFieldChange()"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🎨 任務四：共創行動海報區（手指／觸控筆繪圖）</span></div>
+        <label for="posterTitle" style="font-weight:700; display:block; margin-bottom:6px;">海報主標題：</label>
+        <input type="text" id="posterTitle" style="margin-bottom:10px;" placeholder="寫出響亮主標題 ＋ 行動口號..." oninput="onFieldChange()" />
+
+        <div class="canvas-toolbar">
+          <button type="button" class="color-dot active" style="background:#1b4f72;" onclick="setPenColor('#1b4f72', this)" title="深藍"></button>
+          <button type="button" class="color-dot" style="background:#1e6b47;" onclick="setPenColor('#1e6b47', this)" title="森林綠"></button>
+          <button type="button" class="color-dot" style="background:#c0392b;" onclick="setPenColor('#c0392b', this)" title="珊瑚紅"></button>
+          <button type="button" class="color-dot" style="background:#d68910;" onclick="setPenColor('#d68910', this)" title="暖橘黃"></button>
+          <button type="button" class="color-dot" style="background:#1e293b;" onclick="setPenColor('#1e293b', this)" title="墨黑"></button>
+          <select id="penSize" onchange="penWidth = Number(this.value)" style="padding:5px 8px; border-radius:8px; border:1px solid #cbd5e1; font-family:inherit;">
+            <option value="3">細筆</option>
+            <option value="6" selected>中筆</option>
+            <option value="11">粗筆</option>
+          </select>
+          <button type="button" class="btn btn-light btn-sm" id="eraserBtn" onclick="toggleEraser()">橡皮擦</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearCanvas()">清除畫布</button>
+        </div>
+
+        <canvas id="posterCanvas" class="poster-canvas" width="900" height="460"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>👏 跨組互評與讚美留言</span></div>
+      <label for="peerPraise" style="font-weight:700; display:block; margin-bottom:6px;">給其他小組的鼓勵或提問：</label>
+      <input type="text" id="peerPraise" placeholder="例如：第 3 組的台東低碳午餐菜單很有創意，午餐惜食行動很實用！" oninput="onFieldChange()" />
+    </div>
+  </div>
+
+  <!-- CLASS OVERVIEW & PRINTABLE PDF VIEW -->
+  <div id="overviewWorkspace" class="hidden">
+    <div class="banner" style="border-left-color: var(--navy); background: #e2e8f0;">
+      <div>
+        <h1 style="color: var(--navy);">📊 全班 6 組成果總覽與列印 PDF 專區</h1>
+        <p>點選上方「🖨️ 列印／存成 PDF（AirDrop）」即可產生全班成果 PDF，透過 AirDrop 傳送給老師或交件。</p>
+      </div>
+      <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" onclick="printAsPdf()">🖨️ 列印／存成 PDF</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="resetAllDemoData()">清空全班資料</button>
+      </div>
+    </div>
+
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+</div>
+
+<!-- MODAL 1: 6 GROUPS LINKS -->
+<div class="modal-backdrop" id="linksModal">
+  <div class="modal-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0; color:var(--navy);">🔗 第 1～6 組專屬共作連結總表</h2>
+      <button type="button" class="btn btn-light btn-sm" onclick="closeLinksModal()">✕ 關閉</button>
+    </div>
+    <p style="margin:0 0 12px; color:var(--muted); font-size:0.92rem;">
+      每組點選各自連結或複製網址開啟後，會直接進入該組專屬介面；全班作答完畢後，請回到「全班總覽」點選「列印／存成 PDF」並以 AirDrop 傳給老師。
+    </p>
+    <table class="links-table">
+      <thead>
+        <tr>
+          <th style="width:18%;">組別與主題</th>
+          <th>專屬連結</th>
+          <th style="width:22%;">操作</th>
+        </tr>
+      </thead>
+      <tbody id="linksTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL 2: EVALUATION SUMMARY EXPORT -->
+<div class="modal-backdrop" id="summaryModal">
+  <div class="modal-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0; color:var(--navy);">📋 課程評鑑彙整文字預覽</h2>
+      <button type="button" class="btn btn-light btn-sm" onclick="closeSummaryModal()">✕ 關閉</button>
+    </div>
+    <textarea id="summaryText" style="min-height:320px; font-size:0.9rem; margin-bottom:12px;"></textarea>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="copySummaryText()">複製彙整文字</button>
+      <button type="button" class="btn btn-success btn-sm" onclick="downloadSummaryTxt()">下載 .TXT 檔</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "earth_citizen_115_606_v2";
+
+const GROUPS = [
+  {
+    id: 1, label: "第 1 組", themeName: "主題 A：海岸與減塑", sdg: "SDG 12、SDG 14",
+    main: "#1b4f72", bg: "#ebf5fb", acc: "#2e86c1",
+    videoUrl: "https://www.youtube.com/results?search_query=%E6%B5%B7%E5%B2%B8%E5%87%8F%E5%A1%91+%E5%BE%AE%E5%A1%91%E8%86%A0+%E5%B0%8F%E5%AD%B8",
+    lazyPoints: [
+      "• 台東與全台海岸常見一次性塑膠垃圾，塑膠碎片在海上風化會變成小於 0.5 公分的「微塑膠」。",
+      "• 微塑膠可能進入海洋生物與食物鏈，並影響海岸生態與景觀。",
+      "• 找出日常最常使用的一次性塑膠品，設計六年級在學校或台東市區做得到的減塑微行動。"
+    ],
+    checklist: [
+      "我們已列出日常最常製造的一次性塑膠垃圾前三名",
+      "我們已討論塑膠垃圾對台東太平洋與海洋生物的影響",
+      "我們已找出大家戒不掉一次性塑膠的真實原因"
+    ]
+  },
+  {
+    id: 2, label: "第 2 組", themeName: "主題 A：海岸與減塑", sdg: "SDG 12、SDG 14",
+    main: "#1b4f72", bg: "#ebf5fb", acc: "#2e86c1",
+    videoUrl: "https://www.youtube.com/results?search_query=%E6%B5%B7%E5%B4%98%E5%A1%91%E8%86%A0+%E7%84%A1%E5%A1%91%E7%94%9F%E6%B4%BB+%E5%B0%8F%E5%AD%B8",
+    lazyPoints: [
+      "• 從喝飲料、買外食到包裝袋，日常小習慣決定了多少塑膠有機會流入環境。",
+      "• 結合 SDG 12（責任消費）與 SDG 14（保育海洋），讓減塑從隨身攜帶環保杯／袋開始。",
+      "• 海報要呈現：響亮主標題 ＋ 1 張插圖或數據圖 ＋ 2 個行動口號。"
+    ],
+    checklist: [
+      "我們已討論買飲料／外食與教室／家裡的減塑情境",
+      "我們已勾選海洋危機影響並寫出背後原因",
+      "我們已準備好提出 2 個具體可行的減塑微行動"
+    ]
+  },
+  {
+    id: 3, label: "第 3 組", themeName: "主題 B：食物里程與在地飲食", sdg: "SDG 12、SDG 13",
+    main: "#1e6b47", bg: "#e9f7ef", acc: "#27ae60",
+    videoUrl: "https://www.youtube.com/results?search_query=%E9%A3%9F%E7%89%A9%E9%87%8C%E7%A8%8B+%E5%9C%A8%E5%9C%B0%E9%A3%9F%E6%9D%90+%E5%B0%8F%E5%AD%B8",
+    lazyPoints: [
+      "• 「食物里程」指食物從產地運送到餐桌的距離；距離越遠，運輸耗油與二氧化碳排放越多。",
+      "• 台東擁有池上米、釋迦、紅烏龍、鬼頭刀、金針花等豐富在地食材，新鮮又低碳。",
+      "• 營養午餐不浪費、零廚餘，也能減少食物生產與運送造成的碳排放。"
+    ],
+    checklist: [
+      "我們已推測昨天或今天吃過的 3 種食材產地（台東／外縣市／國外）",
+      "我們已釐清食物里程與能源消耗、二氧化碳排放的關係",
+      "我們已結合台東農特產規劃低碳餐點與惜食做法"
+    ]
+  },
+  {
+    id: 4, label: "第 4 組", themeName: "主題 B：食物里程與在地飲食", sdg: "SDG 12、SDG 13",
+    main: "#1e6b47", bg: "#e9f7ef", acc: "#27ae60",
+    videoUrl: "https://www.youtube.com/results?search_query=%E6%83%9C%E9%A3%9F+%E5%87%8F%E7%A2%B3+%E5%8F%B0%E6%9D%B1%E5%9C%A8%E5%9C%B0%E9%A3%9F%E6%9D%90",
+    lazyPoints: [
+      "• 結合 SDG 12（責任消費）與 SDG 13（氣候行動），從餐桌選擇看見全球暖化議題。",
+      "• 比較在地當季食材與長途運輸食材的差異，提出六年級做得到的惜食與低碳提案。",
+      "• 海報要呈現：響亮主標題 ＋ 1 張插圖或數據圖 ＋ 2 個行動口號。"
+    ],
+    checklist: [
+      "我們已完成日常食材產地推測與食物里程概念討論",
+      "我們已列出多吃台東在地食材的好處",
+      "我們已提出營養午餐惜食與低碳餐點行動方案"
+    ]
+  },
+  {
+    id: 5, label: "第 5 組", themeName: "主題 C：3C 使用與數位永續", sdg: "SDG 7、12、13",
+    main: "#7e5109", bg: "#fef9e7", acc: "#d68910",
+    videoUrl: "https://www.youtube.com/results?search_query=%E6%95%B8%E4%BD%8D%E7%A2%B3%E8%B6%B3%E8%B7%A1+%E9%9B%BB%E5%AD%90%E5%BB%A3%E6%A3%84%E7%89%A9+%E5%B0%8F%E5%AD%B8",
+    lazyPoints: [
+      "• 網路伺服器與資料中心 24 小時運轉與散熱非常耗電，看不見的「數位碳足跡」正在累積。",
+      "• 太頻繁換新 3C 或亂丟舊機與電池，會增加有毒電子廢棄物。",
+      "• 結合 SDG 7（清潔能源）、SDG 12（責任消費）與 SDG 13（氣候行動），訂定護眼又省電的綠色 3C 公約。"
+    ],
+    checklist: [
+      "我們已寫出小組最常使用 3C 的 3 件事",
+      "我們已釐清伺服器耗電與電子廢棄物概念並討論換機情境",
+      "我們已訂定 2 條兼顧護眼、省電與回收的綠色 3C 公約"
+    ]
+  },
+  {
+    id: 6, label: "第 6 組", themeName: "主題 C：3C 使用與數位永續", sdg: "SDG 7、12、13",
+    main: "#7e5109", bg: "#fef9e7", acc: "#d68910",
+    videoUrl: "https://www.youtube.com/results?search_query=%E7%9C%81%E9%9B%BB+%E9%9B%BB%E5%AD%90%E5%BB%A3%E6%A3%84%E7%89%A9+%E7%B6%A0%E8%89%B23C",
+    lazyPoints: [
+      "• 隨手關螢幕、調低適當亮度、不無意義掛網，既能保護眼睛也能幫地球省電。",
+      "• 愛惜設備、延長使用壽命，並將舊電池或廢 3C 送交合法回收管道。",
+      "• 海報要呈現：響亮主標題 ＋ 1 張插圖或數據圖 ＋ 2 個行動口號。"
+    ],
+    checklist: [
+      "我們已盤點日常 3C 使用習慣與數位耗能重點",
+      "我們已完成換機情境思辨並寫出理由",
+      "我們已整理出日常省電法與設備愛惜／回收公約"
+    ]
+  }
+];
+
+function createEmptyGroupState(groupId) {
+  const g = GROUPS.find(x => x.id === groupId);
+  return {
+    roles: { leader: "", recorder: "", artist: "", action: "" },
+    checks: g.checklist.map(() => false),
+    task1Notes: "",
+    action1: "",
+    action2: "",
+    refImpressed: "",
+    refProud: "",
+    refBetter: "",
+    posterTitle: "",
+    posterDataUrl: "",
+    peerPraise: ""
+  };
+}
+
+function loadAllState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const out = {};
+      GROUPS.forEach(g => {
+        out[g.id] = Object.assign(createEmptyGroupState(g.id), parsed[g.id] || {});
+        if (!Array.isArray(out[g.id].checks) || out[g.id].checks.length !== g.checklist.length) {
+          out[g.id].checks = g.checklist.map(() => false);
+        }
+      });
+      return out;
+    }
+  } catch (e) {}
+  const init = {};
+  GROUPS.forEach(g => { init[g.id] = createEmptyGroupState(g.id); });
+  return init;
+}
+
+let allState = loadAllState();
+let currentGroupId = 1;
+let isOverviewMode = false;
+let penColor = "#1b4f72";
+let penWidth = 6;
+let isEraser = false;
+let isDrawing = false;
+
+function getGroupUrl(groupId) {
+  const base = window.location.href.split("#")[0].split("?")[0];
+  return `${base}?group=${groupId}#group-${groupId}`;
+}
+
+function getOverviewUrl() {
+  const base = window.location.href.split("#")[0].split("?")[0];
+  return `${base}?view=overview#overview`;
+}
+
+function detectInitialMode() {
+  const params = new URLSearchParams(window.location.search);
+  const viewParam = params.get("view");
+  const groupParam = Number(params.get("group"));
+  if (viewParam === "overview" || window.location.hash === "#overview") {
+    isOverviewMode = true;
+    currentGroupId = 1;
+    return;
+  }
+  if (groupParam >= 1 && groupParam <= 6) {
+    currentGroupId = groupParam;
+    isOverviewMode = false;
+    return;
+  }
+  const hashMatch = window.location.hash.match(/^#group-(\d)$/);
+  if (hashMatch) {
+    const num = Number(hashMatch[1]);
+    if (num >= 1 && num <= 6) {
+      currentGroupId = num;
+      isOverviewMode = false;
+    }
+  }
+}
+
+function persistState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(allState));
+    const el = document.getElementById("saveStatus");
+    if (el) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      el.textContent = `✓ 已自動儲存（${hh}:${mm}:${ss}）`;
+    }
+  } catch (e) {}
+}
+
+function applyTheme(group) {
+  const root = document.documentElement;
+  root.style.setProperty("--theme-main", group.main);
+  root.style.setProperty("--theme-bg", group.bg);
+  root.style.setProperty("--theme-acc", group.acc);
+}
+
+function renderGroupBar() {
+  const bar = document.getElementById("groupBar");
+  bar.innerHTML = "";
+  GROUPS.forEach(g => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "group-pill" + (!isOverviewMode && g.id === currentGroupId ? " active" : "");
+    btn.textContent = `${g.label}・${g.themeName.split("：")[1]}`;
+    btn.onclick = () => selectGroup(g.id, true);
+    bar.appendChild(btn);
+  });
+
+  const ovBtn = document.createElement("button");
+  ovBtn.type = "button";
+  ovBtn.className = "group-pill overview-pill" + (isOverviewMode ? " active" : "");
+  ovBtn.textContent = "📊 全班總覽（列印 PDF）";
+  ovBtn.onclick = () => switchToOverview(true);
+  bar.appendChild(ovBtn);
+}
+
+function selectGroup(groupId, syncUrl = true) {
+  currentGroupId = groupId;
+  isOverviewMode = false;
+  if (syncUrl && window.location.protocol !== "about:") {
+    try {
+      history.replaceState(null, "", `?group=${groupId}#group-${groupId}`);
+    } catch (e) {}
+  }
+  renderGroupBar();
+  renderCurrentGroup();
+}
+
+function switchToOverview(syncUrl = true) {
+  isOverviewMode = true;
+  if (syncUrl && window.location.protocol !== "about:") {
+    try {
+      history.replaceState(null, "", `?view=overview#overview`);
+    } catch (e) {}
+  }
+  renderGroupBar();
+  renderOverview();
+  document.getElementById("groupWorkspace").classList.add("hidden");
+  document.getElementById("groupLinkStrip").classList.add("hidden");
+  document.getElementById("overviewWorkspace").classList.remove("hidden");
+}
+
+function renderCurrentGroup() {
+  const g = GROUPS.find(x => x.id === currentGroupId);
+  const st = allState[currentGroupId];
+  applyTheme(g);
+
+  document.getElementById("groupWorkspace").classList.remove("hidden");
+  document.getElementById("groupLinkStrip").classList.remove("hidden");
+  document.getElementById("overviewWorkspace").classList.add("hidden");
+
+  document.getElementById("activeGroupLinkLabel").textContent = `🔗 ${g.label} 專屬連結：`;
+  document.getElementById("activeGroupUrlInput").value = getGroupUrl(g.id);
+
+  document.getElementById("bannerTitle").textContent = `${g.label}｜${g.themeName}`;
+  document.getElementById("bannerDesc").textContent = `對應目標：${g.sdg}`;
+  document.getElementById("videoLinkBtn").href = g.videoUrl;
+
+  document.getElementById("lazyPackPoints").innerHTML = g.lazyPoints
+    .map(line => `<div style="margin-bottom:6px;">${line}</div>`)
+    .join("");
+
+  document.getElementById("roleLeader").value = st.roles.leader || "";
+  document.getElementById("roleRecorder").value = st.roles.recorder || "";
+  document.getElementById("roleArtist").value = st.roles.artist || "";
+  document.getElementById("roleAction").value = st.roles.action || "";
+
+  const clDiv = document.getElementById("task1Checklist");
+  clDiv.innerHTML = "";
+  g.checklist.forEach((txt, idx) => {
+    const lbl = document.createElement("label");
+    lbl.className = "check-item";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = Boolean(st.checks[idx]);
+    cb.onchange = () => {
+      allState[currentGroupId].checks[idx] = cb.checked;
+      persistState();
+    };
+    const span = document.createElement("span");
+    span.textContent = txt;
+    lbl.appendChild(cb);
+    lbl.appendChild(span);
+    clDiv.appendChild(lbl);
+  });
+
+  document.getElementById("task1Notes").value = st.task1Notes || "";
+  document.getElementById("action1").value = st.action1 || "";
+  document.getElementById("action2").value = st.action2 || "";
+  document.getElementById("refImpressed").value = st.refImpressed || "";
+  document.getElementById("refProud").value = st.refProud || "";
+  document.getElementById("refBetter").value = st.refBetter || "";
+  document.getElementById("posterTitle").value = st.posterTitle || "";
+  document.getElementById("peerPraise").value = st.peerPraise || "";
+
+  drawSavedCanvas(st.posterDataUrl);
+}
+
+function onFieldChange() {
+  const st = allState[currentGroupId];
+  st.roles = {
+    leader: document.getElementById("roleLeader").value,
+    recorder: document.getElementById("roleRecorder").value,
+    artist: document.getElementById("roleArtist").value,
+    action: document.getElementById("roleAction").value
+  };
+  st.task1Notes = document.getElementById("task1Notes").value;
+  st.action1 = document.getElementById("action1").value;
+  st.action2 = document.getElementById("action2").value;
+  st.refImpressed = document.getElementById("refImpressed").value;
+  st.refProud = document.getElementById("refProud").value;
+  st.refBetter = document.getElementById("refBetter").value;
+  st.posterTitle = document.getElementById("posterTitle").value;
+  st.peerPraise = document.getElementById("peerPraise").value;
+  persistState();
+}
+
+function insertStarter(fieldId, text) {
+  const el = document.getElementById(fieldId);
+  el.value = el.value ? `${el.value}
+${text}` : text;
+  onFieldChange();
+}
+
+// Canvas handling
+const canvas = document.getElementById("posterCanvas");
+const ctx = canvas.getContext("2d");
+
+function drawSavedCanvas(dataUrl) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (dataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+    img.src = dataUrl;
+  }
+}
+
+function getCanvasPoint(evt) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+  const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+  return {
+    x: ((clientX - rect.left) / rect.width) * canvas.width,
+    y: ((clientY - rect.top) / rect.height) * canvas.height
+  };
+}
+
+function startDraw(evt) {
+  evt.preventDefault();
+  isDrawing = true;
+  const pt = getCanvasPoint(evt);
+  ctx.beginPath();
+  ctx.moveTo(pt.x, pt.y);
+}
+
+function moveDraw(evt) {
+  if (!isDrawing) return;
+  evt.preventDefault();
+  const pt = getCanvasPoint(evt);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = penWidth;
+  ctx.strokeStyle = isEraser ? "#ffffff" : penColor;
+  ctx.lineTo(pt.x, pt.y);
+  ctx.stroke();
+}
+
+function endDraw() {
+  if (!isDrawing) return;
+  isDrawing = false;
+  ctx.closePath();
+  allState[currentGroupId].posterDataUrl = canvas.toDataURL("image/png");
+  persistState();
+}
+
+canvas.addEventListener("pointerdown", startDraw);
+canvas.addEventListener("pointermove", moveDraw);
+window.addEventListener("pointerup", endDraw);
+
+function setPenColor(col, btnEl) {
+  isEraser = false;
+  penColor = col;
+  document.getElementById("eraserBtn").classList.remove("btn-warn");
+  document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+}
+
+function toggleEraser() {
+  isEraser = !isEraser;
+  const eb = document.getElementById("eraserBtn");
+  if (isEraser) {
+    eb.classList.add("btn-warn");
+    document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("active"));
+  } else {
+    eb.classList.remove("btn-warn");
+  }
+}
+
+function clearCanvas() {
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  allState[currentGroupId].posterDataUrl = canvas.toDataURL("image/png");
+  persistState();
+}
+
+function renderOverview() {
+  const grid = document.getElementById("overviewGrid");
+  grid.innerHTML = "";
+  GROUPS.forEach(g => {
+    const st = allState[g.id];
+    const card = document.createElement("div");
+    card.className = "ov-card";
+    card.style.borderColor = g.main;
+
+    const rolesSummary = [
+      st.roles.leader ? `組長：${st.roles.leader}` : "",
+      st.roles.recorder ? `記錄：${st.roles.recorder}` : "",
+      st.roles.artist ? `視覺：${st.roles.artist}` : "",
+      st.roles.action ? `行動：${st.roles.action}` : ""
+    ].filter(Boolean).join(" ｜ ") || "尚未填寫分工";
+
+    card.innerHTML = `
+      <div class="ov-header">
+        <div class="ov-title" style="color:${g.main};">${g.label}｜${g.themeName}</div>
+        <span style="font-size:0.82rem; font-weight:700; color:${g.main}; background:${g.bg}; padding:3px 9px; border-radius:999px;">${g.sdg}</span>
+      </div>
+      <div style="font-size:0.86rem; color:#475569; margin-bottom:8px;"><strong>分工：</strong>${escapeHtml(rolesSummary)}</div>
+      <div style="font-size:0.92rem; margin-bottom:6px;"><strong>微行動 1：</strong>${escapeHtml(st.action1 || "（未填寫）")}</div>
+      <div style="font-size:0.92rem; margin-bottom:6px;"><strong>微行動 2：</strong>${escapeHtml(st.action2 || "（未填寫）")}</div>
+      <div style="font-size:0.9rem; margin-bottom:6px;"><strong>印象深刻：</strong>${escapeHtml(st.refImpressed || "（未填寫）")}</div>
+      <div style="font-size:0.9rem; margin-bottom:6px;"><strong>最有成就感：</strong>${escapeHtml(st.refProud || "（未填寫）")}</div>
+      <div style="font-size:0.9rem; margin-bottom:6px;"><strong>想做得更好：</strong>${escapeHtml(st.refBetter || "（未填寫）")}</div>
+      <div style="font-size:0.92rem; margin-top:8px;"><strong>海報主標題／口號：</strong>${escapeHtml(st.posterTitle || "（未填寫）")}</div>
+      ${st.posterDataUrl ? `<img src="${st.posterDataUrl}" class="ov-img" alt="${g.label} 海報" />` : `<div style="font-size:0.85rem; color:#94a3b8; margin-top:6px;">（尚無手繪海報圖檔）</div>`}
+      <div style="font-size:0.88rem; color:#334155; margin-top:8px;"><strong>互評留言：</strong>${escapeHtml(st.peerPraise || "（無）")}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function printAsPdf() {
+  if (!isOverviewMode) {
+    renderOverview();
+  }
+  window.print();
+}
+
+function copyTextFallback(text, doneMsg) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    alert(doneMsg);
+  } catch (e) {
+    alert("請手動長按複製網址或文字。");
+  }
+  document.body.removeChild(ta);
+}
+
+function copyCurrentGroupUrl() {
+  const url = document.getElementById("activeGroupUrlInput").value;
+  copyTextFallback(url, "已複製本組專屬連結！");
+}
+
+function openLinksModal() {
+  const tbody = document.getElementById("linksTableBody");
+  tbody.innerHTML = "";
+  GROUPS.forEach(g => {
+    const u = getGroupUrl(g.id);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${g.label}</strong><br><span style="font-size:0.82rem; color:#475569;">${g.themeName}</span></td>
+      <td><input type="text" value="${u}" readonly style="font-size:0.82rem; padding:6px 8px;" /></td>
+      <td>
+        <button type="button" class="btn btn-light btn-sm" onclick="copyTextFallback('${u.replace(/'/g, "\'")}', '已複製 ${g.label} 連結！')">複製</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeLinksModal(); selectGroup(${g.id}, true);">開啟</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const ovRow = document.createElement("tr");
+  const ovUrl = getOverviewUrl();
+  ovRow.innerHTML = `
+    <td><strong>全班總覽</strong><br><span style="font-size:0.82rem; color:#475569;">列印 PDF / AirDrop</span></td>
+    <td><input type="text" value="${ovUrl}" readonly style="font-size:0.82rem; padding:6px 8px;" /></td>
+    <td>
+      <button type="button" class="btn btn-light btn-sm" onclick="copyTextFallback('${ovUrl.replace(/'/g, "\'")}', '已複製全班總覽連結！')">複製</button>
+      <button type="button" class="btn btn-success btn-sm" onclick="closeLinksModal(); switchToOverview(true);">前往</button>
+    </td>
+  `;
+  tbody.appendChild(ovRow);
+  document.getElementById("linksModal").classList.add("show");
+}
+
+function closeLinksModal() {
+  document.getElementById("linksModal").classList.remove("show");
+}
+
+function buildSummaryText() {
+  const lines = [
+    "國立臺東大學附設實驗國民小學 115 學年度 校訂課程【地球公民你我他 I】",
+    "六年級小組共作與課程評鑑彙整紀錄",
+    "=========================================="
+  ];
+  GROUPS.forEach(g => {
+    const st = allState[g.id];
+    lines.push("");
+    lines.push(`【${g.label}｜${g.themeName}（${g.sdg}）】`);
+    lines.push(`角色分工：組長 ${st.roles.leader || "-"} ／ 記錄員 ${st.roles.recorder || "-"} ／ 視覺長 ${st.roles.artist || "-"} ／ 行動長 ${st.roles.action || "-"}`);
+    lines.push(`微行動 1：${st.action1 || "（未填）"}`);
+    lines.push(`微行動 2：${st.action2 || "（未填）"}`);
+    lines.push(`印象深刻的……：${st.refImpressed || "（未填）"}`);
+    lines.push(`最有成就感的……：${st.refProud || "（未填）"}`);
+    lines.push(`未來還想做得更好的……：${st.refBetter || "（未填）"}`);
+    lines.push(`海報主標題／口號：${st.posterTitle || "（未填）"}`);
+    lines.push(`跨組互評：${st.peerPraise || "（無）"}`);
+  });
+  return lines.join("\n");
+}
+
+function openSummaryModal() {
+  document.getElementById("summaryText").value = buildSummaryText();
+  document.getElementById("summaryModal").classList.add("show");
+}
+
+function closeSummaryModal() {
+  document.getElementById("summaryModal").classList.remove("show");
+}
+
+function copySummaryText() {
+  copyTextFallback(document.getElementById("summaryText").value, "已複製評鑑彙整文字！");
+}
+
+function downloadSummaryTxt() {
+  const blob = new Blob([buildSummaryText()], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "115東大附小_地球公民你我他I_六組共作彙整.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function resetAllDemoData() {
+  if (!confirm("確定要清空全班 6 組已填寫的內容與海報嗎？")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  allState = loadAllState();
+  renderOverview();
+  if (!isOverviewMode) renderCurrentGroup();
+}
+
+detectInitialMode();
+renderGroupBar();
+if (isOverviewMode) {
+  switchToOverview(false);
+} else {
+  renderCurrentGroup();
+}
+</script>
+</body>
+</html>
