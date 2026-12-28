@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>六上數學跨單元線上複習系統</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              indigo: '#4F46E5',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+              bg: '#F8FAFC',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #1E293B;
+    }
+    .tab-active {
+      background-color: #4F46E5;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .math-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部頁首與學習進度統計 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl shadow-md">
+            📐
+          </div>
+          <div>
+            <h1 class="text-xl md:text-2xl font-black text-slate-800 tracking-tight">六上數學跨單元線上複習系統</h1>
+            <p class="text-xs md:text-sm text-slate-500 font-medium">速率 • 數量關係 • 比與比值 • 圓與扇形（完整 88 題庫版）</p>
+          </div>
+        </div>
+
+        <!-- 統計卡片列 -->
+        <div class="grid grid-cols-4 gap-2 md:gap-3 text-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 md:px-4 md:py-2">
+            <div class="text-[11px] text-slate-500 font-medium">總題數</div>
+            <div id="stat-total" class="text-base md:text-lg font-black text-slate-800">88</div>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-100 rounded-xl px-2.5 py-1.5 md:px-4 md:py-2">
+            <div class="text-[11px] text-indigo-600 font-medium">已作答</div>
+            <div id="stat-answered" class="text-base md:text-lg font-black text-indigo-700">0</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-xl px-2.5 py-1.5 md:px-4 md:py-2">
+            <div class="text-[11px] text-emerald-600 font-medium">答對率</div>
+            <div id="stat-accuracy" class="text-base md:text-lg font-black text-emerald-700">0%</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-100 rounded-xl px-2.5 py-1.5 md:px-4 md:py-2">
+            <div class="text-[11px] text-rose-600 font-medium">錯題本</div>
+            <div id="stat-wrong" class="text-base md:text-lg font-black text-rose-700">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 導覽分頁 (Tabs) -->
+      <nav class="flex flex-wrap gap-2 mt-4">
+        <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+          📚 複習重點總覽
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+          ✍️ 完整題庫測驗
+        </button>
+        <button onclick="switchTab('wrong')" id="tab-wrong" class="tab-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+          📕 錯題本複習 <span id="badge-wrong-count" class="ml-1 bg-rose-500 text-white text-xs px-1.5 py-0.5 rounded-full hidden">0</span>
+        </button>
+        <button onclick="switchTab('checklist')" id="tab-checklist" class="tab-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+          ✅ 考前自我檢核表
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full">
+
+    <!-- ================= 分頁 1：複習重點總覽 ================= -->
+    <section id="section-overview" class="space-y-8">
+      <!-- 四大單元核心公式 -->
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <span class="w-2 h-7 bg-indigo-600 rounded-full"></span>
+          <h2 class="text-xl font-black text-slate-800">四大單元核心公式對照表</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- 第 7 單元：速率 -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-black text-indigo-700 flex items-center gap-2">🚀 第 7 單元：速率</h3>
+              <span class="text-xs font-bold bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-full">物理與應用基礎</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <li class="flex gap-2"><span class="text-indigo-500 font-bold">•</span><div><strong class="text-slate-900">基本公式：</strong>速率 = 距離 ÷ 時間；距離 = 速率 × 時間；時間 = 距離 ÷ 速率</div></li>
+              <li class="flex gap-2"><span class="text-indigo-500 font-bold">•</span><div><strong class="text-slate-900">單位換算：</strong>時速 ÷ 60 = 分速；分速 ÷ 60 = 秒速；1 公里 = 1000 公尺</div></li>
+              <li class="flex gap-2"><span class="text-indigo-500 font-bold">•</span><div><strong class="text-slate-900">平均速率：</strong>總距離 ÷ 總時間 <span class="text-rose-600 font-bold">（切勿直接兩速率相加除以 2）</span></div></li>
+              <li class="flex gap-2"><span class="text-indigo-500 font-bold">•</span><div><strong class="text-slate-900">相遇與距離：</strong>相向相遇時間 = 總距離 ÷ 速率和；反向距離 = 速率和 × 時間；同向相距 = 速率差 × 時間</div></li>
+            </ul>
+          </div>
+
+          <!-- 第 8 單元：數量關係 -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-black text-emerald-700 flex items-center gap-2">🧩 第 8 單元：數量關係</h3>
+              <span class="text-xs font-bold bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-full">規律與排列</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <li class="flex gap-2"><span class="text-emerald-500 font-bold">•</span><div><strong class="text-slate-900">和不變：</strong>甲 + 乙 = 定值（例：男女生人數和、存的錢 + 不夠的錢）</div></li>
+              <li class="flex gap-2"><span class="text-emerald-500 font-bold">•</span><div><strong class="text-slate-900">差不變：</strong>甲 − 乙 = 定值（例：年齡差）</div></li>
+              <li class="flex gap-2"><span class="text-emerald-500 font-bold">•</span><div><strong class="text-slate-900">積不變：</strong>甲 × 乙 = 定值（例：面積固定、總顆數固定、工程總量固定）</div></li>
+              <li class="flex gap-2"><span class="text-emerald-500 font-bold">•</span><div><strong class="text-slate-900">商不變：</strong>甲 ÷ 乙 = 定值（例：單價固定）</div></li>
+              <li class="flex gap-2"><span class="text-emerald-500 font-bold">•</span><div><strong class="text-slate-900">循環規律：</strong>總數 ÷ 週期數 = 組數 ... 餘數（整除為最後一個）</div></li>
+              <li class="flex gap-2"><span class="text-emerald-500 font-bold">•</span><div><strong class="text-slate-900">圖形規律：</strong>空心正方形花片 = 每邊數×4−4；空心正三角形 = 每邊數×3−3；相連正方形火柴棒 = 4+3×(n−1)；餐桌橫排椅子 = 4n+2；紙張橫向黏接 = 紙長+(紙長−重疊)×(張數−1)</div></li>
+              <li class="flex gap-2"><span class="text-emerald-500 font-bold">•</span><div><strong class="text-slate-900">組合計數：</strong>乘法原理（注意「能不能重複」、「0 不能放首位」、「奇/偶數限制」）</div></li>
+            </ul>
+          </div>
+
+          <!-- 比與比值 -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-black text-amber-700 flex items-center gap-2">⚖️ 比與比值</h3>
+              <span class="text-xs font-bold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full">比例與分配</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <li class="flex gap-2"><span class="text-amber-500 font-bold">•</span><div><strong class="text-slate-900">比值：</strong>前項 ÷ 後項；圓周長與直徑比值約 3.14</div></li>
+              <li class="flex gap-2"><span class="text-amber-500 font-bold">•</span><div><strong class="text-slate-900">最簡單整數比：</strong>整數同除最大公因數；小數先同乘 10/100；分數同乘分母最小公倍數</div></li>
+              <li class="flex gap-2"><span class="text-amber-500 font-bold">•</span><div><strong class="text-slate-900">按比例分配：</strong>總量 × (該份比例 ÷ 比例總和)</div></li>
+            </ul>
+          </div>
+
+          <!-- 圓與扇形 -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-black text-sky-700 flex items-center gap-2">🔵 圓與扇形（周長與面積）</h3>
+              <span class="text-xs font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full">幾何計算</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <li class="flex gap-2"><span class="text-sky-500 font-bold">•</span><div><strong class="text-slate-900">圓周長：</strong>直徑 × 3.14；扇形弧長 = 直徑 × 3.14 × (圓心角 ÷ 360°)</div></li>
+              <li class="flex gap-2"><span class="text-sky-500 font-bold">•</span><div><strong class="text-slate-900">扇形周長：</strong>弧長 + 半徑 × 2 <span class="text-rose-600 font-bold">（別忘記加兩條半徑！）</span></div></li>
+              <li class="flex gap-2"><span class="text-sky-500 font-bold">•</span><div><strong class="text-slate-900">圓面積：</strong>半徑 × 半徑 × 3.14；扇形面積 = 圓面積 × (圓心角 ÷ 360°)</div></li>
+              <li class="flex gap-2"><span class="text-sky-500 font-bold">•</span><div><strong class="text-slate-900">扇環面積：</strong>(大圓面積 − 小圓面積) × (圓心角 ÷ 360°)</div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 大高頻陷阱題精解卡片 -->
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <span class="w-2 h-7 bg-amber-500 rounded-full"></span>
+          <h2 class="text-xl font-black text-slate-800">高頻陷阱題精解卡片</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-amber-700 font-black text-sm mb-1.5">⚠️ 陷阱 1｜平均速率 ≠ 相加 ÷ 2</div>
+            <p class="text-sm text-slate-700">一定要先算出<strong>總距離</strong>與<strong>總時間</strong>（含來回 2 倍距離），再相除。</p>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-amber-700 font-black text-sm mb-1.5">⚠️ 陷阱 2｜回音問題</div>
+            <p class="text-sm text-slate-700">聽到回音代表聲音走了去程加回程，計算時<strong>距離要 × 2</strong>。</p>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-amber-700 font-black text-sm mb-1.5">⚠️ 陷阱 3｜三種出發方向</div>
+            <p class="text-sm text-slate-700"><strong>相向/反向</strong>用「速率相加」；<strong>同向追趕</strong>用「速率相減」。</p>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-amber-700 font-black text-sm mb-1.5">⚠️ 陷阱 4｜長方形周長按比例分配</div>
+            <p class="text-sm text-slate-700">先將「<strong>周長 ÷ 2</strong>」求出（長 + 寬）後，再按比例分配。</p>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-amber-700 font-black text-sm mb-1.5">⚠️ 陷阱 5｜羊舍拴羊活動面積</div>
+            <p class="text-sm text-slate-700">繩子繞過牆角後<strong>半徑會變短</strong>（剩餘長度 = 繩長 − 牆長）。</p>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-amber-700 font-black text-sm mb-1.5">⚠️ 陷阱 6｜扇形/複合圖形周長</div>
+            <p class="text-sm text-slate-700">除了曲線弧長外，必須補上<strong>所有直線邊界</strong>（如兩條半徑）。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 快速前往測驗 -->
+      <div class="bg-indigo-600 rounded-2xl p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+        <div>
+          <h3 class="text-lg font-black">準備好測試自己了嗎？</h3>
+          <p class="text-indigo-100 text-sm mt-1">完整收錄 4 份考卷共 88 題，答錯會自動幫你收入錯題本！</p>
+        </div>
+        <button onclick="switchTab('quiz')" class="bg-white text-indigo-700 hover:bg-indigo-50 font-black px-6 py-3 rounded-xl shadow transition cursor-pointer shrink-0">
+          開始題庫測驗 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 分頁 2：完整題庫測驗 ================= -->
+    <section id="section-quiz" class="hidden space-y-5">
+      <!-- 篩選與操作列 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">單元篩選：</span>
+            <button onclick="setFilter('unit', '全部')" data-unit="全部" class="filter-unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">全部</button>
+            <button onclick="setFilter('unit', '速率')" data-unit="速率" class="filter-unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">速率</button>
+            <button onclick="setFilter('unit', '數量關係')" data-unit="數量關係" class="filter-unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">數量關係</button>
+            <button onclick="setFilter('unit', '比與比值')" data-unit="比與比值" class="filter-unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">比與比值</button>
+            <button onclick="setFilter('unit', '圓與扇形')" data-unit="圓與扇形" class="filter-unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">圓與扇形</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="toggleShuffle()" id="btn-shuffle" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer">
+              🔀 隨機洗牌
+            </button>
+            <button onclick="resetProgress()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-rose-100 hover:text-rose-700 transition cursor-pointer">
+              🗑️ 重置作答紀錄
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <span class="text-xs font-bold text-slate-500">考卷來源：</span>
+          <button onclick="setFilter('source', '全部')" data-source="全部" class="filter-source-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer">全部考卷 (88)</button>
+          <button onclick="setFilter('source', '考卷1')" data-source="考卷1" class="filter-source-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">第三次成績考查 1</button>
+          <button onclick="setFilter('source', '考卷2')" data-source="考卷2" class="filter-source-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">第三次成績考查 2</button>
+          <button onclick="setFilter('source', '考卷3')" data-source="考卷3" class="filter-source-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">跨單元綜合評量 3</button>
+          <button onclick="setFilter('source', '考卷4')" data-source="考卷4" class="filter-source-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">跨單元綜合評量 4</button>
+        </div>
+
+        <div class="text-xs text-slate-500 flex items-center justify-between pt-1">
+          <span id="filter-count-label">目前顯示 88 題</span>
+          <span>💡 提示：輸入數值或關鍵字後按「檢查答案」，多個答案可用空格或 / 分隔。</span>
+        </div>
+      </div>
+
+      <!-- 題目卡片列表 -->
+      <div id="quiz-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ================= 分頁 3：錯題本複習 ================= -->
+    <section id="section-wrong" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-black text-rose-700 flex items-center gap-2">📕 錯題本複習</h2>
+          <p class="text-sm text-slate-600 mt-1">這裡會自動收藏你答錯或手動加入的題目。重新作答答對後，點擊「移出錯題本」即可清除！</p>
+        </div>
+        <button onclick="clearWrongList()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 transition cursor-pointer shrink-0">
+          清空全部錯題
+        </button>
+      </div>
+
+      <div id="wrong-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ================= 分頁 4：考前自我檢核表 ================= -->
+    <section id="section-checklist" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">✅ 考前自我檢核表</h2>
+            <p class="text-sm text-slate-500 mt-1">完成一項就勾選起來，進度會自動儲存在瀏覽器中！</p>
+          </div>
+          <div class="text-right">
+            <span id="checklist-percent" class="text-2xl font-black text-emerald-600">0%</span>
+            <span id="checklist-ratio" class="text-xs text-slate-500 block">0 / 10 已完成</span>
+          </div>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+          <div id="checklist-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- 檢核項目容器 -->
+        <div id="checklist-items" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8 text-center text-xs text-slate-400">
+    六上數學跨單元線上複習系統 • 進度與錯題自動儲存於本機瀏覽器
+  </footer>
+
+  <!-- 自訂通知 Toast (取代 alert) -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-slate-800 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-bold transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none"></div>
+
+  <script>
+    // ================= 完整 88 題庫資料 =================
+    const QUESTIONS = [
+      // 考卷 1（第三次成績考查 1）
+      { id: 1, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '念念 100 公尺跑 15 秒、小俊 100 公尺跑 16 秒、小琦 95 公尺跑 16 秒。誰跑得最快？', answer: '念念', explanation: '距離相同比時間，15 < 16，念念比小俊快；時間相同比距離，100 > 95，小俊比小琦快。' },
+      { id: 2, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '承上題，誰跑得最慢？', answer: '小琦', explanation: '小俊 100m/16s > 小琦 95m/16s，所以小琦最慢。' },
+      { id: 3, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '分速 60 公里 = 秒速（ ）公里', answer: '1', explanation: '60 ÷ 60 = 1' },
+      { id: 4, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '時速 3000 公尺 = 分速（ ）公尺', answer: '50', explanation: '3000 ÷ 60 = 50' },
+      { id: 5, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '時速 36 公里 = 分速（ ）公尺', answer: '600', explanation: '36 公里 = 36000 公尺，36000 ÷ 60 = 600' },
+      { id: 6, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '時速 7200 公尺 = 分速（ ）公尺 / 秒速（ ）公尺', answer: '120 / 2', explanation: '7200 ÷ 60 = 120（分速），120 ÷ 60 = 2（秒速）' },
+      { id: 7, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '時速 10.8 公里 = 時速（ ）公尺 = 秒速（ ）公尺', answer: '10800 / 3', explanation: '10.8 × 1000 = 10800（公尺/時），10800 ÷ 3600 = 3（公尺/秒）' },
+      { id: 8, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '佩琪騎車時速是 63 公里/時，小俊騎車速率是 20 公尺/秒，誰的速率比較快？', answer: '小俊', explanation: '63 × 1000 ÷ 3600 = 17.5 公尺/秒 < 20 公尺/秒' },
+      { id: 9, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '哥哥 15 歲、姐姐 13 歲，兩人永遠相差幾歲？當哥哥 20 歲時，姐姐幾歲？', answer: '2歲 / 18歲', explanation: '差不變，15 − 13 = 2，20 − 2 = 18' },
+      { id: 10, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '一排氣球按「紅、黃、藍、紫」規則排列，第 38 個氣球是什麼顏色？', answer: '黃', explanation: '38 ÷ 4 = 9 ... 2，第 2 個是黃色' },
+      { id: 11, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '用幾個花片才能排出每邊 16 個花片的空心正方形？', answer: '60', explanation: '(16 − 1) × 4 = 60' },
+      { id: 12, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '小于登山，從山下到半山腰有 5 條路線，再從小屋到山頂有 4 條路線，共有幾種走法？', answer: '20', explanation: '5 × 4 = 20' },
+      { id: 13, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '六年級有 180 人，男生 96、99、89 人時，女生分別 84、81、91 人；若女生 95 人，男生有幾人？關係式？', answer: '85 / 男生人數+女生人數=180', explanation: '和不變：180 − 95 = 85，關係式：男生人數 + 女生人數 = 180' },
+      { id: 14, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '轉換器輸入 1、2、3 得到 11、12、13。輸入 5、6 時得到多少？關係式？', answer: '15、16 / 得到的數-輸入的數=10', explanation: '差不變：5+10=15，6+10=16，關係式：得到的數 − 輸入的數 = 10' },
+      { id: 15, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '面積 96 平方公分的平行四邊形，底 10 時高多少？高 6 時底多少？底 4 時高多少？關係式？', answer: '9.6、16、24 / 底×高=96', explanation: '積不變：96÷10=9.6，96÷6=16，96÷4=24，關係式：底 × 高 = 96' },
+      { id: 16, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '1 瓶運動飲料 18 元，花費 360、450 元各買幾瓶？買 30 瓶要多少元？關係式？', answer: '20、25、540 / 花費金額÷瓶數=18', explanation: '商不變：360÷18=20，450÷18=25，30×18=540' },
+      { id: 17, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '伯達每分鐘 60 公尺走 12 分鐘到學校，再每分鐘 50 公尺走 8 分鐘到圖書館，平均速率是幾公尺/分？', answer: '56', explanation: '(60×12 + 50×8) ÷ (12 + 8) = 1120 ÷ 20 = 56' },
+      { id: 18, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '曉玉分速 35 公尺，曉蔚時速 2.25 公里，兩人同時同地反方向出發，10 分鐘後相距幾公尺？', answer: '725', explanation: '2250 ÷ 60 = 37.5，(35 + 37.5) × 10 = 725' },
+      { id: 19, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '甲乙相距 9 公里，祈安時速 20 公里，惠真分速 0.25 公里，兩人同時從甲到乙各花幾分鐘？誰先到？', answer: '祈安27分鐘、惠真36分鐘，祈安先到', explanation: '20 ÷ 60 = 1/3 公里/分，9 ÷ (1/3) = 27；9 ÷ 0.25 = 36' },
+      { id: 20, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '小雯面對距離 1700 公尺的山壁大喊，10 秒後聽到回音，聲音每秒傳播約幾公尺？', answer: '340', explanation: '回音走來回 2 倍距離：1700 × 2 ÷ 10 = 340' },
+      { id: 21, source: '考卷1', sourceName: '第三次成績考查 1', unit: '速率', question: '阿志秒速 1.3 公尺，阿強秒速 1.2 公尺，相距 1 公里同時相向而走，幾秒後相遇？', answer: '400', explanation: '1 公里 = 1000 公尺，1000 ÷ (1.3 + 1.2) = 400' },
+      { id: 22, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '民國 115 年是西元 2026 年，那麼民國 120 年是西元幾年？', answer: '2031', explanation: '2026 − 115 = 1911，120 + 1911 = 2031' },
+      { id: 23, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '用 0、3、4、5 組成二位數且是奇數，數字可重複，有幾種組合？', answer: '6', explanation: '十位不能是 0，有 3 種 (3,4,5) × 個位奇數有 2 種 (3,5) = 6' },
+      { id: 24, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '用火柴棒排出相連的正方形，排到第 37 個正方形共需幾根？', answer: '112', explanation: '4 + 3 × (37 − 1) = 112' },
+      { id: 25, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '數字循環：1, 4, 2, 8, 5, 7, 1, 4, 2, 8, 5, 7……第 28 個數字是多少？', answer: '8', explanation: '28 ÷ 6 = 4 ... 4，第 4 個是 8' },
+      { id: 26, source: '考卷1', sourceName: '第三次成績考查 1', unit: '數量關係', question: '每張長 60 公分的宣紙橫向黏接 15 張，每個黏接處重疊 5 公分，總長是幾公分？', answer: '830', explanation: '60 − 5 = 55，60 + 55 × (15 − 1) = 830' },
+
+      // 考卷 2（第三次成績考查 2）
+      { id: 27, source: '考卷2', sourceName: '第三次成績考查 2', unit: '速率', question: '馬拉松比賽，阿迪花 4 小時 33 分，小玲花 4 小時 51 分，誰跑得比較快？', answer: '阿迪', explanation: '距離相同，時間越短越快。' },
+      { id: 28, source: '考卷2', sourceName: '第三次成績考查 2', unit: '速率', question: '72 公里/時 = （ ）公里/分', answer: '1.2', explanation: '72 ÷ 60 = 1.2' },
+      { id: 29, source: '考卷2', sourceName: '第三次成績考查 2', unit: '速率', question: '15 分鐘騎了 3000 公尺，速率是（ ）公尺/分', answer: '200', explanation: '3000 ÷ 15 = 200' },
+      { id: 30, source: '考卷2', sourceName: '第三次成績考查 2', unit: '速率', question: '時速 36 公里 = 分速（ ）公里 = 分速（ ）公尺 = 秒速（ ）公尺', answer: '0.6 / 600 / 10', explanation: '36÷60=0.6；0.6×1000=600；600÷60=10' },
+      { id: 31, source: '考卷2', sourceName: '第三次成績考查 2', unit: '數量關係', question: '小梅 8 歲時奶奶 70 歲；奶奶 72 歲時小梅 10 歲；小梅 15 歲時奶奶幾歲？小梅 18 歲時奶奶幾歲？關係式？', answer: '77、80 / 奶奶年齡-小梅年齡=62', explanation: '差不變：70 − 8 = 62，15+62=77，18+62=80' },
+      { id: 32, source: '考卷2', sourceName: '第三次成績考查 2', unit: '數量關係', question: '一枝鉛筆 8 元，5 枝多少元？64 元買幾枝？15 枝多少元？關係式？', answer: '40、8、120 / 總金額÷枝數=8', explanation: '商不變：5×8=40，64÷8=8，15×8=120' },
+      { id: 33, source: '考卷2', sourceName: '第三次成績考查 2', unit: '速率', question: '看圖：阿清家到小月家 450 公尺，分速 50 公尺，要花幾分鐘？', answer: '9', explanation: '450 ÷ 50 = 9' },
+      { id: 34, source: '考卷2', sourceName: '第三次成績考查 2', unit: '數量關係', question: '相連正方形火柴棒：排 2 個、3 個、100 個各需要幾根？', answer: '7 / 10 / 301', explanation: '公式：4 + 3 × (n − 1)' },
+      { id: 35, source: '考卷2', sourceName: '第三次成績考查 2', unit: '數量關係', question: '公司聚餐將餐桌橫著排列（上下各2張、左右各1張）：排 2 張、3 張、50 張各需要幾張椅子？', answer: '10 / 14 / 202', explanation: '公式：4 × n + 2' },
+      { id: 36, source: '考卷2', sourceName: '第三次成績考查 2', unit: '速率', question: 'A 點到 B 點 165 公里，宜慧開車花 1 又 2/3 小時，速率約幾公里/時？', answer: '99', explanation: '165 ÷ (5/3) = 165 × (3/5) = 99' },
+      { id: 37, source: '考卷2', sourceName: '第三次成績考查 2', unit: '速率', question: '小琪時速 12 公里，怡君分速 300 公尺，同時同地同方向出發，25 分鐘後相距幾公里？', answer: '2.5', explanation: '12÷60=0.2，300÷1000=0.3，(0.3 − 0.2) × 25 = 2.5' },
+      { id: 38, source: '考卷2', sourceName: '第三次成績考查 2', unit: '速率', question: '阿宏登山，上山花 5 小時、速率 2.1 公里/時，原路下山花 3 小時，平均速率是幾公里/時？', answer: '2.625', explanation: '單程 2.1×5=10.5，來回平均速率 = 10.5 × 2 ÷ (5 + 3) = 2.625' },
+      { id: 39, source: '考卷2', sourceName: '第三次成績考查 2', unit: '數量關係', question: '用 3、4、7、8 組成三位數，數字不能重複，有幾種組合？', answer: '24', explanation: '4 × 3 × 2 = 24' },
+      { id: 40, source: '考卷2', sourceName: '第三次成績考查 2', unit: '數量關係', question: '用 1、2、4、8 組成二位數且為奇數，數字可重複，有幾種組合？', answer: '4', explanation: '十位 4 種 × 個位奇數 1 種 (1) = 4' },
+      { id: 41, source: '考卷2', sourceName: '第三次成績考查 2', unit: '數量關係', question: '排成每邊 10 顆珠子的空心正方形，共需要幾顆珠子？', answer: '36', explanation: '10 × 4 − 4 = 36' },
+      { id: 42, source: '考卷2', sourceName: '第三次成績考查 2', unit: '數量關係', question: '氣球按「白、黑、藍、綠、紅」規則排列，第 33 個氣球是什麼顏色？', answer: '藍色', explanation: '33 ÷ 5 = 6 ... 3，第 3 個是藍色' },
+      { id: 43, source: '考卷2', sourceName: '第三次成績考查 2', unit: '數量關係', question: '爸爸以時速 60 公里從甲到乙開了 4 小時，若想 3 小時到達，時速要幾公里？', answer: '80', explanation: '距離固定（積不變）：60 × 4 ÷ 3 = 80' },
+
+      // 考卷 3（跨單元綜合評量 3）
+      { id: 44, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '數量關係', question: '小傑想買 250 元玩具車，「存的錢」和「不夠的錢」比值是否都相同？關係式？', answer: '否 / 存的錢+不夠的錢=250', explanation: '和不變時，比值不會固定。' },
+      { id: 45, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '速率', question: '小強 10 秒跑 60 公尺、小冠 10 秒跑 70 公尺、小張 11 秒跑 60 公尺，誰最快？誰最慢？', answer: '小冠最快，小張最慢', explanation: '同時間比距離：小冠 > 小強；同距離比時間：小強 > 小張。' },
+      { id: 46, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '速率', question: '360 公里/時 = （ ）公里/分 = （ ）公里/秒', answer: '6 / 0.1', explanation: '360÷60=6；6÷60=0.1' },
+      { id: 47, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '速率', question: '時速 9.9 公里 = 分速（ ）公尺 = 秒速（ ）公尺', answer: '165 / 2.75', explanation: '9900÷60=165；165÷60=2.75' },
+      { id: 48, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '速率', question: '3.6 公里/時 = （ ）公尺/時 = （ ）公尺/秒', answer: '3600 / 1', explanation: '3.6×1000=3600；3600÷3600=1' },
+      { id: 49, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '比與比值', question: '13 : 28 = 39 : □，□ 是多少？', answer: '84', explanation: '39 ÷ 13 = 3，28 × 3 = 84' },
+      { id: 50, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '比與比值', question: '33 : 121 = □ : 11，□ 是多少？', answer: '3', explanation: '121 ÷ 11 = 11，33 ÷ 11 = 3' },
+      { id: 51, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '比與比值', question: '1.5 : 2.4 = □ : 12，□ 是多少？', answer: '7.5', explanation: '12 ÷ 2.4 = 5，1.5 × 5 = 7.5' },
+      { id: 52, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '圓與扇形', question: '邊長 25 公分正方形，左右各內凹一個半圓，塗色部分周長大約是幾公分？', answer: '128.5', explanation: '兩個內凹半圓組成一個圓周：25 × 3.14 + 25 + 25 = 128.5' },
+      { id: 53, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '圓與扇形', question: '半徑 20 公尺、圓心角 342° 的扇形，面積大約是幾平方公尺？', answer: '1193.2', explanation: '20 × 20 × 3.14 × (342/360) = 1193.2' },
+      { id: 54, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '圓與扇形', question: '邊長 25 公尺正方形四個角挖掉半徑 10 公尺的 1/4 圓，塗色面積大約是幾平方公尺？', answer: '311', explanation: '25×25 − 10×10×3.14 = 625 − 314 = 311' },
+      { id: 55, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '數量關係', question: '120 顆軟糖分包，每包 10 顆分 12 包；每包 15、20、30 顆各分幾包？關係式？', answer: '8、6、4 / 每包顆數×包數=120', explanation: '積不變：120÷15=8，120÷20=6，120÷30=4' },
+      { id: 56, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '數量關係', question: '用 1、2、3、4、5 組成三位數且為偶數，數字可重複，有幾種組合？', answer: '50', explanation: '5 × 5 × 2 = 50' },
+      { id: 57, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '圓與扇形', question: '圓心角 45°、直徑 16 公分的扇形，面積大約是幾平方公分？', answer: '25.12', explanation: '半徑 = 8，8 × 8 × 3.14 × (1/8) = 25.12' },
+      { id: 58, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '數量關係', question: '用花片圍成每邊 15 個花片的空心正三角形，共需要幾個花片？', answer: '42', explanation: '15 × 3 − 3 = 42' },
+      { id: 59, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '比與比值', question: '長方形周長 40 公分，長與寬比是 4 : 1，長和寬相差幾公分？', answer: '12', explanation: '先求長+寬：40÷2=20，長=16，寬=4，16−4=12' },
+      { id: 60, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '比與比值', question: '把 144 公克鹽分成兩包，重量比 7 : 5，兩包各重幾公克？', answer: '84公克、60公克', explanation: '144×(7/12)=84，144×(5/12)=60' },
+      { id: 61, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '速率', question: '距離 99 公里，時速 60 公里，共行駛幾小時？', answer: '1.65', explanation: '99 ÷ 60 = 1.65' },
+      { id: 62, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '速率', question: '遊艇行駛 270 公里花 3.6 小時，速率是幾公里/時？', answer: '75', explanation: '270 ÷ 3.6 = 75' },
+      { id: 63, source: '考卷3', sourceName: '跨單元綜合評量 3', unit: '圓與扇形', question: '羊舍邊長 6 公尺，用長 10 公尺的繩子把羊拴在羊舍邊，羊能活動的面積大約是幾平方公尺？', answer: '169.56', explanation: '10×10×3.14÷2 + 4×4×3.14÷4 = 157 + 12.56 = 169.56' },
+
+      // 考卷 4（跨單元綜合評量 4）
+      { id: 64, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '半徑 50 公分的圓，圓周長和直徑的比值約是多少？', answer: '3.14', explanation: '圓周長 ÷ 直徑 ≈ 3.14（圓周率）' },
+      { id: 65, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '圓與扇形', question: '圓心角 120° 的扇形，弧長是同半徑圓周長的幾倍？', answer: '1/3', explanation: '120 ÷ 360 = 1/3' },
+      { id: 66, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '速率', question: '小郭 100 公尺跑 13.9 秒，小帆跑 14 秒，誰跑得比較快？', answer: '小郭', explanation: '時間越短越快：13.9 < 14' },
+      { id: 67, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '速率', question: '420 公尺/分 = （ ）公尺/秒', answer: '7', explanation: '420 ÷ 60 = 7' },
+      { id: 68, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '速率', question: '300 公里/時 = （ ）公里/分', answer: '5', explanation: '300 ÷ 60 = 5' },
+      { id: 69, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '速率', question: '54 公里/時 = （ ）公尺/時 = （ ）公尺/秒', answer: '54000 / 15', explanation: '54×1000=54000；54000÷3600=15' },
+      { id: 70, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '數量關係', question: '道路工程 10 人做 15 天；15、25、30、50 人各需幾天？關係式？', answer: '10、6、5、3 / 工人人數×施工天數=150', explanation: '積不變：150÷15=10，150÷25=6，150÷30=5，150÷50=3' },
+      { id: 71, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '化為最簡單整數比：45 : 60', answer: '3:4', explanation: '同除以最大公因數 15 → 3 : 4' },
+      { id: 72, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '化為最簡單整數比：5.6 : 8.4', answer: '2:3', explanation: '同乘 10 變 56:84，再同除以 28 → 2 : 3' },
+      { id: 73, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '化為最簡單整數比：1/3 : 4/5', answer: '5:12', explanation: '同乘分母最小公倍數 15 → 5 : 12' },
+      { id: 74, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '求比值：39 : 78', answer: '1/2 或 0.5', explanation: '39 ÷ 78 = 1/2 = 0.5' },
+      { id: 75, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '求比值：64 : 16', answer: '4', explanation: '64 ÷ 16 = 4' },
+      { id: 76, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '求比值：40 : 45', answer: '8/9', explanation: '40 ÷ 45 = 8/9' },
+      { id: 77, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '求比值：70 : 28', answer: '5/2 或 2.5', explanation: '70 ÷ 28 = 5/2 = 2.5' },
+      { id: 78, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '6.4 : 2.5 = 16 : □，□ 是多少？', answer: '6.25', explanation: '16 ÷ 6.4 = 2.5，2.5 × 2.5 = 6.25' },
+      { id: 79, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '2又1/2 : □ = 5 : 18又2/5，□ 是多少？', answer: '9又1/5 或 9.2', explanation: '5 ÷ 2.5 = 2，18.4 ÷ 2 = 9.2（即 9 又 1/5）' },
+      { id: 80, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '圓與扇形', question: '直徑 20 公分大半圓內挖掉直徑 10 公分小圓，塗色面積大約是幾平方公分？', answer: '314', explanation: '20×20×3.14÷2 − 10×10×3.14 = 628 − 314 = 314' },
+      { id: 81, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '圓與扇形', question: '扇環：大半徑 10 公分、寬 3 公分、圓心角 120°，塗色面積大約是幾平方公分？', answer: '53.38', explanation: '(10² − 7²) × 3.14 ÷ 3 = 51 × 3.14 ÷ 3 = 53.38' },
+      { id: 82, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '圓與扇形', question: '半徑 24 公分、圓心角 90° 的扇形，周長大約是幾公分？', answer: '85.68', explanation: '弧長 24×2×3.14÷4 = 37.68，加上兩條半徑：37.68 + 24 + 24 = 85.68' },
+      { id: 83, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '圓與扇形', question: '直徑 54 公分的圓剪下圓心角 160° 的扇形，面積大約是幾平方公分？', answer: '1017.36', explanation: '半徑 = 27，27 × 27 × 3.14 × (4/9) = 1017.36' },
+      { id: 84, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '速率', question: '小育 6 分鐘走 300 公尺，小如 1 分鐘走 42 公尺，相距 552 公尺同時相向出發，幾分鐘後相遇？', answer: '6', explanation: '300 ÷ 6 = 50，552 ÷ (50 + 42) = 6' },
+      { id: 85, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '兩人體重比 1 : 3，總重 100 公斤，小貞重幾公斤？', answer: '25', explanation: '100 × (1/4) = 25' },
+      { id: 86, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '比與比值', question: '合唱團共 60 人，男女比 7 : 8，男生有幾個？', answer: '28', explanation: '60 × (7/15) = 28' },
+      { id: 87, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '數量關係', question: '餐桌橫排，排 9 張餐桌共需要幾張椅子？', answer: '38', explanation: '4 × 9 + 2 = 38' },
+      { id: 88, source: '考卷4', sourceName: '跨單元綜合評量 4', unit: '數量關係', question: '用 2、4、6、7 組成二位數且數字能重複：(1)奇數有幾種？(2)偶數有幾種？', answer: '奇數4種 / 偶數12種', explanation: '奇數：4×1=4；偶數：4×3=12' }
+    ];
+
+    // ================= 考前自我檢核表清單 =================
+    const CHECKLIST_ITEMS = [
+      '比大小與計算前，是否已先統一距離與時間單位？',
+      '看到「平均速率」，是否記得先找總距離與總時間（而非相加除以2）？',
+      '是否能清楚區分：相向/反向（速率相加）與同向追趕（速率相減）？',
+      '看到「最簡單整數比」與「比值」，是否清楚兩者寫法不同（a:b vs 單一數字）？',
+      '長方形周長與長寬比應用題，是否記得先將「周長 ÷ 2」？',
+      '算圓與扇形時，是否分清「直徑」與「半徑」？',
+      '算「扇形周長」或「塗色周長」時，是否記得補上兩條半徑/直線邊界？',
+      '排列組合題，是否已看清「可重複」或「不可重複」以及「奇/偶數」限制？',
+      '循環規律題，是否記得餘數 0（整除）代表循環的「最後一個」？',
+      '寫完答案後，是否已檢查單位是否完整正確？'
+    ];
+
+    // ================= 狀態管理與 localStorage =================
+    const STORAGE_KEY = 'math6a_review_state_v1';
+    let state = {
+      answers: {},       // { [id]: { input, isCorrect } }
+      wrongIds: [],      // number[]
+      checklist: {},     // { [index]: boolean }
+    };
+
+    let currentUnit = '全部';
+    let currentSource = '全部';
+    let isShuffled = false;
+    let displayOrder = QUESTIONS.map(q => q.id);
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = {
+            answers: parsed.answers || {},
+            wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [],
+            checklist: parsed.checklist || {}
+          };
+        }
+      } catch (e) {
+        console.warn('無法讀取 localStorage', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('無法儲存至 localStorage', e);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    // ================= 頁首統計更新 =================
+    function updateStats() {
+      const total = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      const answeredCount = answeredIds.length;
+      const correctCount = answeredIds.filter(id => state.answers[id].isCorrect).length;
+      const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+      const wrongCount = state.wrongIds.length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-answered').textContent = answeredCount;
+      document.getElementById('stat-accuracy').textContent = accuracy + '%';
+      document.getElementById('stat-wrong').textContent = wrongCount;
+
+      const badge = document.getElementById('badge-wrong-count');
+      if (wrongCount > 0) {
+        badge.textContent = wrongCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // ================= 分頁切換 =================
+    function switchTab(tab) {
+      ['overview', 'quiz', 'wrong', 'checklist'].forEach(t => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-slate-100', 'text-slate-600');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('bg-slate-100', 'text-slate-600');
+        }
+      });
+
+      if (tab === 'quiz') renderQuizList();
+      if (tab === 'wrong') renderWrongList();
+      if (tab === 'checklist') renderChecklist();
+    }
+
+    // ================= 篩選與洗牌 =================
+    function setFilter(type, value) {
+      if (type === 'unit') {
+        currentUnit = value;
+        document.querySelectorAll('.filter-unit-btn').forEach(btn => {
+          const active = btn.dataset.unit === value;
+          btn.className = active
+            ? 'filter-unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer'
+            : 'filter-unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+        });
+      } else {
+        currentSource = value;
+        document.querySelectorAll('.filter-source-btn').forEach(btn => {
+          const active = btn.dataset.source === value;
+          btn.className = active
+            ? 'filter-source-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer'
+            : 'filter-source-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+        });
+      }
+      renderQuizList();
+    }
+
+    function toggleShuffle() {
+      isShuffled = !isShuffled;
+      const btn = document.getElementById('btn-shuffle');
+      if (isShuffled) {
+        displayOrder = QUESTIONS.map(q => q.id).sort(() => Math.random() - 0.5);
+        btn.textContent = '🔢 恢復依序排列';
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800 hover:bg-indigo-200 transition cursor-pointer';
+        showToast('已隨機打亂題目順序！');
+      } else {
+        displayOrder = QUESTIONS.map(q => q.id);
+        btn.textContent = '🔀 隨機洗牌';
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer';
+        showToast('已恢復題庫原本順序！');
+      }
+      renderQuizList();
+    }
+
+    // ================= 答案比對邏輯 =================
+    function normalize(str) {
+      return (str || '')
+        .toString()
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/：/g, ':')
+        .replace(/−/g, '-')
+        .replace(/，/g, ',')
+        .replace(/、/g, ',')
+        .toLowerCase();
+    }
+
+    function isAnswerMatch(userInput, targetAnswer) {
+      const u = normalize(userInput);
+      if (!u) return false;
+      const t = normalize(targetAnswer);
+      if (u === t) return true;
+
+      // 支援「或」的多重答案
+      if (targetAnswer.includes('或')) {
+        const parts = targetAnswer.split('或').map(p => normalize(p));
+        if (parts.includes(u)) return true;
+      }
+
+      // 支援數值相等（例如 9.2 與 9又1/5 等）
+      const cleanU = u.replace(/公克|公尺|公分|公里|分鐘|秒|種|張|根|顆|個|歲|天|元|瓶|包/g, '');
+      const cleanT = t.replace(/公克|公尺|公分|公里|分鐘|秒|種|張|根|顆|個|歲|天|元|瓶|包/g, '');
+      if (cleanU && cleanU === cleanT) return true;
+
+      return false;
+    }
+
+    // ================= 建立單題卡片 HTML =================
+    function createQuestionCardHTML(q, isWrongView = false) {
+      const unitColors = {
+        '速率': 'bg-indigo-100 text-indigo-700',
+        '數量關係': 'bg-emerald-100 text-emerald-700',
+        '比與比值': 'bg-amber-100 text-amber-800',
+        '圓與扇形': 'bg-sky-100 text-sky-700'
+      };
+      const saved = state.answers[q.id];
+      const inWrong = state.wrongIds.includes(q.id);
+      const borderClass = saved
+        ? (saved.isCorrect ? 'border-emerald-300 bg-emerald-50/20' : 'border-rose-300 bg-rose-50/20')
+        : 'border-slate-200 bg-white';
+
+      const feedbackHTML = saved
+        ? saved.isCorrect
+          ? `<div class="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold flex items-center justify-between">
+               <span>🎉 答對了！標準答案：${q.answer}</span>
+             </div>`
+          : `<div class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-bold">
+               ❌ 再接再厲！標準答案：<span class="underline">${q.answer}</span>
+             </div>`
+        : '';
+
+      const prefix = isWrongView ? 'wrong-' : 'quiz-';
+
+      return `
+        <div id="${prefix}card-${q.id}" class="rounded-2xl p-5 shadow-sm border ${borderClass} transition">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-black bg-slate-800 text-white px-2.5 py-1 rounded-lg">#${q.id}</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${unitColors[q.unit] || 'bg-slate-100 text-slate-700'}">${q.unit}</span>
+              <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${q.sourceName}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${inWrong
+                ? `<button onclick="removeFromWrong(${q.id})" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer">移出錯題本</button>`
+                : `<button onclick="addToWrong(${q.id})" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-amber-100 hover:text-amber-800 cursor-pointer">＋ 加入錯題本</button>`
+              }
+            </div>
+          </div>
+
+          <p class="text-slate-800 font-bold text-base leading-relaxed mb-4">${q.question}</p>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              id="${prefix}input-${q.id}"
+              value="${saved ? saved.input.replace(/"/g, '&quot;') : ''}"
+              placeholder="請輸入答案..."
+              onkeydown="if(event.key==='Enter') checkAnswer(${q.id}, ${isWrongView})"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white"
+            />
+            <button onclick="checkAnswer(${q.id}, ${isWrongView})" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer shrink-0">
+              檢查答案
+            </button>
+            <button onclick="toggleExplain('${prefix}exp-${q.id}')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer shrink-0">
+              詳解步驟
+            </button>
+          </div>
+
+          <div id="${prefix}feedback-${q.id}">${feedbackHTML}</div>
+
+          <div id="${prefix}exp-${q.id}" class="${saved && !saved.isCorrect ? '' : 'hidden'} mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed">
+            <div class="font-bold text-indigo-700 mb-1">💡 解析與標準答案：</div>
+            <div><strong class="text-slate-900">答案：</strong>${q.answer}</div>
+            <div class="mt-1"><strong class="text-slate-900">步驟：</strong>${q.explanation}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizList() {
+      const container = document.getElementById('quiz-list');
+      const filtered = displayOrder
+        .map(id => QUESTIONS.find(q => q.id === id))
+        .filter(q => (currentUnit === '全部' || q.unit === currentUnit) && (currentSource === '全部' || q.source === currentSource));
+
+      document.getElementById('filter-count-label').textContent = `目前顯示 ${filtered.length} 題`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center text-slate-400 border border-slate-200">此篩選條件下沒有題目</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(q => createQuestionCardHTML(q, false)).join('');
+    }
+
+    function renderWrongList() {
+      const container = document.getElementById('wrong-list');
+      if (state.wrongIds.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-12 text-center border border-slate-200">
+            <div class="text-4xl mb-3">🌟</div>
+            <div class="text-lg font-black text-slate-700">目前錯題本是空的！</div>
+            <p class="text-sm text-slate-500 mt-1">繼續保持，去挑戰更多題目吧！</p>
+          </div>`;
+        return;
+      }
+      const list = state.wrongIds.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+      container.innerHTML = list.map(q => createQuestionCardHTML(q, true)).join('');
+    }
+
+    // ================= 互動動作 =================
+    function checkAnswer(id, isWrongView) {
+      const prefix = isWrongView ? 'wrong-' : 'quiz-';
+      const inputEl = document.getElementById(`${prefix}input-${id}`);
+      const userVal = inputEl.value.trim();
+      if (!userVal) {
+        showToast('請先輸入答案再檢查喔！');
+        return;
+      }
+
+      const q = QUESTIONS.find(item => item.id === id);
+      const correct = isAnswerMatch(userVal, q.answer);
+
+      state.answers[id] = { input: userVal, isCorrect: correct };
+      if (!correct && !state.wrongIds.includes(id)) {
+        state.wrongIds.push(id);
+        showToast('已自動加入錯題本，記得看詳解喔！');
+      } else if (correct) {
+        showToast('太棒了，答對了！🎉');
+      }
+
+      saveState();
+      updateStats();
+
+      // 重新渲染對應卡片
+      if (isWrongView) {
+        renderWrongList();
+      } else {
+        const card = document.getElementById(`quiz-card-${id}`);
+        if (card) {
+          card.outerHTML = createQuestionCardHTML(q, false);
+        }
+      }
+    }
+
+    function toggleExplain(expId) {
+      const el = document.getElementById(expId);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function addToWrong(id) {
+      if (!state.wrongIds.includes(id)) {
+        state.wrongIds.push(id);
+        saveState();
+        updateStats();
+        renderQuizList();
+        showToast('已手動加入錯題本！');
+      }
+    }
+
+    function removeFromWrong(id) {
+      state.wrongIds = state.wrongIds.filter(x => x !== id);
+      saveState();
+      updateStats();
+      renderQuizList();
+      renderWrongList();
+      showToast('已從錯題本移出！');
+    }
+
+    function clearWrongList() {
+      if (state.wrongIds.length === 0) return;
+      state.wrongIds = [];
+      saveState();
+      updateStats();
+      renderWrongList();
+      renderQuizList();
+      showToast('已清空錯題本！');
+    }
+
+    function resetProgress() {
+      state.answers = {};
+      saveState();
+      updateStats();
+      renderQuizList();
+      showToast('已重置所有作答紀錄！');
+    }
+
+    // ================= 考前自我檢核表 =================
+    function renderChecklist() {
+      const container = document.getElementById('checklist-items');
+      let done = 0;
+
+      container.innerHTML = CHECKLIST_ITEMS.map((text, idx) => {
+        const checked = !!state.checklist[idx];
+        if (checked) done++;
+        return `
+          <label class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${checked ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+            <input
+              type="checkbox"
+              ${checked ? 'checked' : ''}
+              onchange="toggleCheck(${idx})"
+              class="mt-1 w-5 h-5 accent-emerald-600 rounded cursor-pointer shrink-0"
+            />
+            <span class="text-sm md:text-base font-medium ${checked ? 'text-emerald-800 line-through' : 'text-slate-800'}">${text}</span>
+          </label>
+        `;
+      }).join('');
+
+      const total = CHECKLIST_ITEMS.length;
+      const percent = Math.round((done / total) * 100);
+      document.getElementById('checklist-percent').textContent = percent + '%';
+      document.getElementById('checklist-ratio').textContent = `${done} / ${total} 已完成`;
+      document.getElementById('checklist-bar').style.width = percent + '%';
+    }
+
+    function toggleCheck(idx) {
+      state.checklist[idx] = !state.checklist[idx];
+      saveState();
+      renderChecklist();
+    }
+
+    // ================= 初始化 =================
+    window.onload = function () {
+      loadState();
+      updateStats();
+      renderChecklist();
+    };
+  </script>
+</body>
+</html>
