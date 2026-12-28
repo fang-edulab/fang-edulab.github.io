@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>數學線上測驗系統</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            accent: {
+              50: '#fffbeb',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f8fafc 100%);
+      min-height: 100vh;
+    }
+    /* 移除數字輸入框的預設上下箭頭 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .input-field {
+      transition: all 0.2s ease-in-out;
+    }
+    .input-field:focus {
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    .correct-input {
+      border-color: #16a34a !important;
+      background-color: #f0fdf4 !important;
+      color: #166534 !important;
+    }
+    .wrong-input {
+      border-color: #dc2626 !important;
+      background-color: #fef2f2 !important;
+      color: #991b1b !important;
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+  <!-- 頂部固定標題列 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blue-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-200">
+          <!-- 書本與算式圖示 SVG -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">數學線上測驗系統</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">國小數學｜總分 100 分｜請仔細閱讀題目後作答</p>
+        </div>
+      </div>
+
+      <!-- 進度條與按鈕 -->
+      <div class="flex items-center gap-3 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="flex flex-col items-end min-w-[110px]">
+          <div class="text-xs font-semibold text-slate-600 mb-1">
+            作答進度：<span id="progress-text" class="text-blue-600 font-bold">0 / 18</span>
+          </div>
+          <div class="w-28 sm:w-32 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <button id="btn-submit-top" onclick="gradeQuiz()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-sm shadow-md shadow-blue-200 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span>交卷批改</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- 工具列（測試與輔助按鈕） -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white/80 rounded-2xl p-3 sm:px-5 border border-slate-200/80 shadow-sm">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-blue-100 text-blue-800">共兩大題</span>
+        <span>第一大題 65 分 ＋ 第二大題 35 分 ＝ <strong>100 分</strong></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="fillSampleAnswers()" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs sm:text-sm font-medium transition cursor-pointer flex items-center gap-1">
+          <span>✨ 填入範例答案</span>
+        </button>
+        <button id="btn-toggle-solutions" onclick="toggleAllSolutions()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-medium transition cursor-pointer flex items-center gap-1">
+          <span id="toggle-solutions-text">👁 顯示全部詳解</span>
+        </button>
+        <button onclick="resetQuiz()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs sm:text-sm font-medium transition cursor-pointer flex items-center gap-1">
+          <span>🔄 重新作答</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 總分結算卡片（交卷後顯示） -->
+    <section id="score-card" class="hidden fade-in bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-blue-200 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-40 h-40 bg-blue-50 rounded-full -mr-16 -mt-16 pointer-events-none"></div>
+      <div class="relative flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div class="text-center sm:text-left space-y-1">
+          <p class="text-sm font-bold text-blue-600 uppercase tracking-wider">測驗結果</p>
+          <h2 id="score-comment" class="text-2xl sm:text-3xl font-black text-slate-800">太棒了，繼續保持！</h2>
+          <p class="text-sm text-slate-500">錯誤或空白的題目已標示紅色並附上參考算式，請檢視訂正。</p>
+        </div>
+
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div class="text-center">
+            <div class="text-xs font-medium text-slate-500 mb-1">第一大題</div>
+            <div class="text-lg font-bold text-slate-700"><span id="score-part1">0</span> <span class="text-xs font-normal text-slate-400">/ 65</span></div>
+          </div>
+          <div class="h-10 w-px bg-slate-200"></div>
+          <div class="text-center">
+            <div class="text-xs font-medium text-slate-500 mb-1">第二大題</div>
+            <div class="text-lg font-bold text-slate-700"><span id="score-part2">0</span> <span class="text-xs font-normal text-slate-400">/ 35</span></div>
+          </div>
+          <div class="h-10 w-px bg-slate-200"></div>
+          <div class="bg-gradient-to-br from-blue-600 to-indigo-600 text-white px-5 py-3 rounded-2xl shadow-md text-center min-w-[115px]">
+            <div class="text-xs font-medium text-blue-100">總得分</div>
+            <div class="text-3xl sm:text-4xl font-black leading-none mt-1"><span id="score-total">0</span><span class="text-sm font-medium ml-1">/ 100</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         第一大題：一、做做看（每格 5 分，共 65 分）
+         ========================================== -->
+    <section class="space-y-5">
+      <div class="flex items-center gap-3 border-b-2 border-blue-200 pb-2">
+        <span class="px-3 py-1 rounded-xl bg-blue-600 text-white font-bold text-sm sm:text-base shadow-sm">一</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">做做看</h2>
+        <span class="text-sm text-slate-500 font-medium ml-auto">每格 5 分，共 65 分</span>
+      </div>
+
+      <!-- (1) 過橋問題 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-blue-600 text-lg">(1)</span>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+            有一座長 <strong class="text-blue-700">600 公尺</strong> 的橋，小健要從橋頭走到橋尾。
+          </p>
+        </div>
+
+        <div class="pl-0 sm:pl-7 space-y-3.5 text-base text-slate-700">
+          <!-- 1-1-1 -->
+          <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50/80 border border-slate-100">
+            <span class="font-bold text-slate-500">①</span>
+            <span>當小健已經走了 250 公尺，他距離橋尾還有</span>
+            <input type="text" inputmode="decimal" id="q1_1_1" class="input-field w-24 sm:w-28 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+            <span>公尺。</span>
+            <span id="fb_q1_1_1" class="feedback-badge text-sm font-bold ml-1"></span>
+          </div>
+          <!-- 1-1-2 -->
+          <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50/80 border border-slate-100">
+            <span class="font-bold text-slate-500">②</span>
+            <span>當小健已經走了 500.5 公尺，他距離橋尾還有</span>
+            <input type="text" inputmode="decimal" id="q1_1_2" class="input-field w-24 sm:w-28 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+            <span>公尺。</span>
+            <span id="fb_q1_1_2" class="feedback-badge text-sm font-bold ml-1"></span>
+          </div>
+          <!-- 1-1-3 -->
+          <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50/80 border border-slate-100">
+            <span class="font-bold text-slate-500">③</span>
+            <span>當小健他距離橋尾剩下 30 公尺，小健已經走了</span>
+            <input type="text" inputmode="decimal" id="q1_1_3" class="input-field w-24 sm:w-28 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+            <span>公尺。</span>
+            <span id="fb_q1_1_3" class="feedback-badge text-sm font-bold ml-1"></span>
+          </div>
+        </div>
+
+        <!-- 詳解區 -->
+        <div class="solution-box hidden mt-3 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-sm text-blue-900 space-y-1">
+          <p class="font-bold text-blue-700">💡 詳解參考：</p>
+          <p>① 600 － 250 ＝ <strong>350</strong>（公尺）</p>
+          <p>② 600 － 500.5 ＝ <strong>99.5</strong>（公尺）</p>
+          <p>③ 600 － 30 ＝ <strong>570</strong>（公尺）</p>
+        </div>
+      </div>
+
+      <!-- (2) 空心正三角形花片 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-col md:flex-row gap-5 items-start">
+          <div class="flex-1 space-y-4 w-full">
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-blue-600 text-lg">(2)</span>
+              <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+                小晶用 <strong class="text-blue-700">9 個花片</strong> 排成一個空心的正三角形，如右圖。
+              </p>
+            </div>
+
+            <div class="pl-0 sm:pl-7 space-y-3.5 text-base text-slate-700">
+              <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50/80 border border-slate-100">
+                <span class="font-bold text-slate-500">①</span>
+                <span>若要排成每邊有 <strong>5 個</strong>花片的空心正三角形，需要</span>
+                <input type="text" inputmode="numeric" id="q1_2_1" class="input-field w-20 sm:w-24 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+                <span>個花片。</span>
+                <span id="fb_q1_2_1" class="feedback-badge text-sm font-bold ml-1"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50/80 border border-slate-100">
+                <span class="font-bold text-slate-500">②</span>
+                <span>若要排成每邊有 <strong>7 個</strong>花片的空心正三角形，需要</span>
+                <input type="text" inputmode="numeric" id="q1_2_2" class="input-field w-20 sm:w-24 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+                <span>個花片。</span>
+                <span id="fb_q1_2_2" class="feedback-badge text-sm font-bold ml-1"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50/80 border border-slate-100">
+                <span class="font-bold text-slate-500">③</span>
+                <span>若要排成每邊有 <strong>9 個</strong>花片的空心正三角形，需要</span>
+                <input type="text" inputmode="numeric" id="q1_2_3" class="input-field w-20 sm:w-24 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+                <span>個花片。</span>
+                <span id="fb_q1_2_3" class="feedback-badge text-sm font-bold ml-1"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SVG 示意圖：每邊 4 個花片的空心正三角形 (共 9 個) -->
+          <div class="w-full md:w-56 flex flex-col items-center justify-center bg-slate-50 rounded-2xl p-3 border border-slate-200/80 shrink-0">
+            <svg viewBox="0 0 200 180" class="w-44 h-auto" aria-label="每邊4個花片的空心正三角形">
+              <!-- 淡淡的三角形輔助線 -->
+              <polygon points="100,28 32,146 168,146" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4"/>
+              <!-- 定義花片符號 -->
+              <defs>
+                <g id="flower-chip">
+                  <circle cx="0" cy="0" r="14" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+                  <circle cx="0" cy="0" r="10" fill="#94a3b8"/>
+                  <circle cx="0" cy="0" r="4.5" fill="#ffffff"/>
+                  <line x1="0" y1="-10" x2="0" y2="-4.5" stroke="#fff" stroke-width="1.2"/>
+                  <line x1="0" y1="4.5" x2="0" y2="10" stroke="#fff" stroke-width="1.2"/>
+                  <line x1="-10" y1="0" x2="-4.5" y2="0" stroke="#fff" stroke-width="1.2"/>
+                  <line x1="4.5" y1="0" x2="10" y2="0" stroke="#fff" stroke-width="1.2"/>
+                </g>
+              </defs>
+              <!-- 第 1 層 (頂端 1 個) -->
+              <use href="#flower-chip" x="100" y="28"/>
+              <!-- 第 2 層 (2 個) -->
+              <use href="#flower-chip" x="77.3" y="67.3"/>
+              <use href="#flower-chip" x="122.7" y="67.3"/>
+              <!-- 第 3 層 (2 個) -->
+              <use href="#flower-chip" x="54.7" y="106.7"/>
+              <use href="#flower-chip" x="145.3" y="106.7"/>
+              <!-- 第 4 層 (底層 4 個) -->
+              <use href="#flower-chip" x="32" y="146"/>
+              <use href="#flower-chip" x="77.3" y="146"/>
+              <use href="#flower-chip" x="122.7" y="146"/>
+              <use href="#flower-chip" x="168" y="146"/>
+            </svg>
+            <span class="text-xs text-slate-500 mt-1 font-medium">每邊 4 個花片（共 9 個）</span>
+          </div>
+        </div>
+
+        <div class="solution-box hidden mt-3 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-sm text-blue-900 space-y-1">
+          <p class="font-bold text-blue-700">💡 詳解參考（規律：總數 ＝ 每邊個數 × 3 － 3）：</p>
+          <p>① 5 × 3 － 3 ＝ <strong>12</strong>（個）</p>
+          <p>② 7 × 3 － 3 ＝ <strong>18</strong>（個）</p>
+          <p>③ 9 × 3 － 3 ＝ <strong>24</strong>（個）</p>
+        </div>
+      </div>
+
+      <!-- (3) 6 人座餐桌橫著排列 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-blue-600 text-lg">(3)</span>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+            小吳集團舉辦餐會，將 <strong class="text-blue-700">10 張 6 人座</strong> 的餐桌橫著排列：
+          </p>
+        </div>
+
+        <!-- SVG 示意圖：餐桌橫著排列 -->
+        <div class="flex flex-col items-center justify-center bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+          <svg viewBox="0 0 460 110" class="w-full max-w-md h-auto" aria-label="6人座餐桌橫著排列示意圖">
+            <!-- 左側第 1 張桌的椅子 -->
+            <!-- 左側椅子 -->
+            <circle cx="38" cy="55" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <!-- 上方 2 張椅子 -->
+            <circle cx="76" cy="22" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="114" cy="22" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <!-- 下方 2 張椅子 -->
+            <circle cx="76" cy="88" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="114" cy="88" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+
+            <!-- 第 2 張桌的椅子 -->
+            <!-- 上方 2 張椅子 -->
+            <circle cx="166" cy="22" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="204" cy="22" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <!-- 下方 2 張椅子 -->
+            <circle cx="166" cy="88" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="204" cy="88" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+
+            <!-- 左側兩張長方形桌子（併排） -->
+            <rect x="52" y="34" width="86" height="42" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+            <rect x="138" y="34" width="86" height="42" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+            <text x="95" y="60" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">桌 1</text>
+            <text x="181" y="60" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">桌 2</text>
+
+            <!-- 中間省略號 -->
+            <circle cx="255" cy="55" r="3" fill="#475569"/>
+            <circle cx="272" cy="55" r="3" fill="#475569"/>
+            <circle cx="289" cy="55" r="3" fill="#475569"/>
+
+            <!-- 右側最後一張桌子與椅子 -->
+            <!-- 上方 2 張椅子 -->
+            <circle cx="344" cy="22" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="382" cy="22" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <!-- 下方 2 張椅子 -->
+            <circle cx="344" cy="88" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="382" cy="88" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <!-- 右側椅子 -->
+            <circle cx="420" cy="55" r="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+
+            <!-- 桌子 -->
+            <rect x="320" y="34" width="86" height="42" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+            <text x="363" y="60" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">桌 10</text>
+          </svg>
+          <span class="text-xs text-slate-500 mt-1 font-medium">1 張桌有 6 個座位；2 張桌併排有 10 個座位</span>
+        </div>
+
+        <div class="pl-0 sm:pl-7 space-y-4 text-base text-slate-700">
+          <div>
+            <p class="mb-2 font-medium"><span class="font-bold text-slate-500 mr-1">①</span> 看上圖，完成下面表格：</p>
+            <div class="overflow-x-auto">
+              <table class="w-full max-w-lg border-collapse rounded-xl overflow-hidden shadow-sm border border-slate-300 text-center">
+                <thead>
+                  <tr class="bg-blue-50 text-slate-700 font-bold">
+                    <th class="border border-slate-300 py-2.5 px-3 w-20">桌數</th>
+                    <th class="border border-slate-300 py-2.5 px-3">1</th>
+                    <th class="border border-slate-300 py-2.5 px-3">2</th>
+                    <th class="border border-slate-300 py-2.5 px-3">3</th>
+                    <th class="border border-slate-300 py-2.5 px-3">4</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white">
+                    <td class="border border-slate-300 py-2.5 px-3 font-bold bg-slate-50">座位</td>
+                    <td class="border border-slate-300 py-2.5 px-3 font-medium">6</td>
+                    <td class="border border-slate-300 py-2.5 px-3 font-medium">10</td>
+                    <td class="border border-slate-300 py-2 px-2">
+                      <input type="text" inputmode="numeric" id="q1_3_1" class="input-field w-16 sm:w-20 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-lg px-1 py-1 outline-none" placeholder="?">
+                      <div id="fb_q1_3_1" class="feedback-badge text-xs font-bold mt-1"></div>
+                    </td>
+                    <td class="border border-slate-300 py-2 px-2">
+                      <input type="text" inputmode="numeric" id="q1_3_2" class="input-field w-16 sm:w-20 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-lg px-1 py-1 outline-none" placeholder="?">
+                      <div id="fb_q1_3_2" class="feedback-badge text-xs font-bold mt-1"></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50/80 border border-slate-100">
+            <span class="font-bold text-slate-500">②</span>
+            <span>排完 10 張餐桌共有</span>
+            <input type="text" inputmode="numeric" id="q1_3_3" class="input-field w-20 sm:w-24 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+            <span>個座位。</span>
+            <span id="fb_q1_3_3" class="feedback-badge text-sm font-bold ml-1"></span>
+          </div>
+        </div>
+
+        <div class="solution-box hidden mt-3 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-sm text-blue-900 space-y-1">
+          <p class="font-bold text-blue-700">💡 詳解參考（每多 1 張桌子增加 4 個座位）：</p>
+          <p>① 3 張桌：10＋4＝<strong>14</strong>；4 張桌：14＋4＝<strong>18</strong></p>
+          <p>② 10 張桌：4 × 10 ＋ 2 ＝ <strong>42</strong>（個）</p>
+        </div>
+      </div>
+
+      <!-- (4) 買鉛筆關係表 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-blue-600 text-lg">(4)</span>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+            老師想買鉛筆送給學生，1 枝鉛筆賣 <strong class="text-blue-700">8 元</strong>。完成下表，並寫出「總金額」和「枝數」之間的關係：
+          </p>
+        </div>
+
+        <div class="pl-0 sm:pl-7 space-y-4 text-base text-slate-700">
+          <div class="overflow-x-auto">
+            <table class="w-full max-w-xl border-collapse rounded-xl overflow-hidden shadow-sm border border-slate-300 text-center">
+              <tbody>
+                <tr class="bg-blue-50">
+                  <td class="border border-slate-300 py-2.5 px-3 font-bold w-28">總金額(元)</td>
+                  <td class="border border-slate-300 py-2.5 px-3 font-medium">208</td>
+                  <td class="border border-slate-300 py-2 px-2">
+                    <input type="text" inputmode="numeric" id="q1_4_1" class="input-field w-20 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-lg px-1 py-1 outline-none" placeholder="?">
+                    <div id="fb_q1_4_1" class="feedback-badge text-xs font-bold mt-1"></div>
+                  </td>
+                  <td class="border border-slate-300 py-2 px-2">
+                    <input type="text" inputmode="numeric" id="q1_4_2" class="input-field w-20 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-lg px-1 py-1 outline-none" placeholder="?">
+                    <div id="fb_q1_4_2" class="feedback-badge text-xs font-bold mt-1"></div>
+                  </td>
+                  <td class="border border-slate-300 py-2 px-2">
+                    <input type="text" inputmode="numeric" id="q1_4_3" class="input-field w-20 text-center font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-lg px-1 py-1 outline-none" placeholder="?">
+                    <div id="fb_q1_4_3" class="feedback-badge text-xs font-bold mt-1"></div>
+                  </td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="border border-slate-300 py-2.5 px-3 font-bold bg-slate-50">枝數(支)</td>
+                  <td class="border border-slate-300 py-2.5 px-3 font-medium">26</td>
+                  <td class="border border-slate-300 py-2.5 px-3 font-medium">30</td>
+                  <td class="border border-slate-300 py-2.5 px-3 font-medium">40</td>
+                  <td class="border border-slate-300 py-2.5 px-3 font-medium">52</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="q1_4_4" class="font-bold text-slate-700">關係：</label>
+              <input type="text" id="q1_4_4" class="input-field flex-1 min-w-[200px] max-w-md font-bold text-blue-700 bg-white border-2 border-slate-300 rounded-xl px-3 py-1.5 outline-none" placeholder="例如：總金額÷枝數＝8">
+              <span id="fb_q1_4_4" class="feedback-badge text-sm font-bold"></span>
+            </div>
+            <p class="text-xs text-slate-500">
+              提示：可使用「總金額÷枝數＝8」或「枝數×8＝總金額」等表示法（系統會自動忽略空白與半全形符號差異）。
+            </p>
+          </div>
+        </div>
+
+        <div class="solution-box hidden mt-3 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-sm text-blue-900 space-y-1">
+          <p class="font-bold text-blue-700">💡 詳解參考：</p>
+          <p>表格：30 × 8 ＝ <strong>240</strong>；40 × 8 ＝ <strong>320</strong>；52 × 8 ＝ <strong>416</strong></p>
+          <p>關係：<strong>總金額 ÷ 枝數 ＝ 8</strong>（或 枝數 × 8 ＝ 總金額）</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         第二大題：二、把做法用算式記下來（每題 7 分，共 35 分）
+         ========================================== -->
+    <section class="space-y-5 pt-4">
+      <div class="flex items-center gap-3 border-b-2 border-indigo-200 pb-2">
+        <span class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-bold text-sm sm:text-base shadow-sm">二</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">把做法用算式記下來</h2>
+        <span class="text-sm text-slate-500 font-medium ml-auto">每題 7 分，共 35 分</span>
+      </div>
+
+      <!-- (1) 搭配組合 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-indigo-600 text-lg">(1)</span>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+            奇奇買了 <strong class="text-indigo-700">2 雙</strong> 不同的布鞋和 <strong class="text-indigo-700">4 雙</strong> 不同的襪子，他有幾種搭配的組合？
+          </p>
+        </div>
+
+        <div class="pl-0 sm:pl-7 space-y-3">
+          <div>
+            <label for="eq_q2_1" class="block text-xs font-bold text-slate-500 mb-1">算式記錄區（交卷後對照參考算式）：</label>
+            <textarea id="eq_q2_1" rows="2" class="w-full rounded-xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-400 p-3 text-sm outline-none transition resize-y" placeholder="請寫下你的計算過程..."></textarea>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-slate-700">答：</span>
+            <input type="text" inputmode="numeric" id="q2_1" class="input-field w-24 text-center font-bold text-indigo-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+            <span class="font-medium text-slate-700">種</span>
+            <span id="fb_q2_1" class="feedback-badge text-sm font-bold ml-1"></span>
+          </div>
+        </div>
+
+        <div class="solution-box hidden mt-2 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-900 space-y-1">
+          <p class="font-bold text-indigo-700">💡 參考算式：</p>
+          <p class="font-medium">2 × 4 ＝ 8 或 4 × 2 ＝ 8</p>
+          <p><strong>答：8 種</strong></p>
+        </div>
+      </div>
+
+      <!-- (2) 正三角形連接周長 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-indigo-600 text-lg">(2)</span>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+            將每邊長 <strong class="text-indigo-700">5 公分</strong> 的正三角形，如下圖排列，連接 <strong class="text-indigo-700">12 個</strong>，周長是幾公分？
+          </p>
+        </div>
+
+        <!-- SVG 示意圖：正三角形正反交替排列 -->
+        <div class="pl-0 sm:pl-7">
+          <div class="inline-flex flex-col items-center bg-slate-50 rounded-2xl px-5 py-3 border border-slate-200/80">
+            <svg viewBox="0 0 340 70" class="w-64 sm:w-80 h-auto" aria-label="正三角形正反交替排列示意圖">
+              <!-- 1 正立 -->
+              <polygon points="15,58 65,58 40,15" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" stroke-linejoin="round"/>
+              <!-- 2 倒立 -->
+              <polygon points="40,15 90,15 65,58" fill="#ffffff" stroke="#4f46e5" stroke-width="2" stroke-linejoin="round"/>
+              <!-- 3 正立 -->
+              <polygon points="65,58 115,58 90,15" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" stroke-linejoin="round"/>
+              <!-- 4 倒立 -->
+              <polygon points="90,15 140,15 115,58" fill="#ffffff" stroke="#4f46e5" stroke-width="2" stroke-linejoin="round"/>
+              <!-- 5 正立 -->
+              <polygon points="115,58 165,58 140,15" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" stroke-linejoin="round"/>
+              <!-- 省略號 -->
+              <text x="190" y="42" font-size="22" font-weight="bold" fill="#64748b" letter-spacing="4">……</text>
+              <!-- 標示邊長 5 cm -->
+              <text x="40" y="68" font-size="11" fill="#4338ca" font-weight="bold" text-anchor="middle">5 cm</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="pl-0 sm:pl-7 space-y-3">
+          <div>
+            <label for="eq_q2_2" class="block text-xs font-bold text-slate-500 mb-1">算式記錄區（交卷後對照參考算式）：</label>
+            <textarea id="eq_q2_2" rows="2" class="w-full rounded-xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-400 p-3 text-sm outline-none transition resize-y" placeholder="請寫下你的計算過程..."></textarea>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-slate-700">答：</span>
+            <input type="text" inputmode="numeric" id="q2_2" class="input-field w-24 text-center font-bold text-indigo-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+            <span class="font-medium text-slate-700">公分</span>
+            <span id="fb_q2_2" class="feedback-badge text-sm font-bold ml-1"></span>
+          </div>
+        </div>
+
+        <div class="solution-box hidden mt-2 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-900 space-y-1">
+          <p class="font-bold text-indigo-700">💡 參考算式：</p>
+          <p class="font-medium">5 ×（12 ＋ 2）＝ 70</p>
+          <p><strong>答：70 公分</strong></p>
+        </div>
+      </div>
+
+      <!-- (3) 組成二位奇數 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-indigo-600 text-lg">(3)</span>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+            用 <strong class="text-indigo-700">1、3、5 或 7</strong> 四個數字組成一個二位數且是奇數，數字不能重複，可以有幾種組合？
+          </p>
+        </div>
+
+        <div class="pl-0 sm:pl-7 space-y-3">
+          <div>
+            <label for="eq_q2_3" class="block text-xs font-bold text-slate-500 mb-1">算式記錄區（交卷後對照參考算式）：</label>
+            <textarea id="eq_q2_3" rows="2" class="w-full rounded-xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-400 p-3 text-sm outline-none transition resize-y" placeholder="請寫下你的計算過程..."></textarea>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-slate-700">答：</span>
+            <input type="text" inputmode="numeric" id="q2_3" class="input-field w-24 text-center font-bold text-indigo-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+            <span class="font-medium text-slate-700">種</span>
+            <span id="fb_q2_3" class="feedback-badge text-sm font-bold ml-1"></span>
+          </div>
+        </div>
+
+        <div class="solution-box hidden mt-2 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-900 space-y-1">
+          <p class="font-bold text-indigo-700">💡 參考算式：</p>
+          <p class="font-medium">4 × 3 ＝ 12</p>
+          <p><strong>答：12 種</strong></p>
+        </div>
+      </div>
+
+      <!-- (4) 數字循環規律 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-indigo-600 text-lg">(4)</span>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+            有一排數字按照一定的規則排列如下：<br class="sm:hidden">
+            <span class="inline-block bg-indigo-50 text-indigo-800 font-bold px-3 py-0.5 rounded-lg tracking-widest mt-1 sm:mt-0">2、5、9、2、5、9……</span><br>
+            從第 1 個數字算起，第 <strong class="text-indigo-700">25 個</strong> 數字是多少？
+          </p>
+        </div>
+
+        <div class="pl-0 sm:pl-7 space-y-3">
+          <div>
+            <label for="eq_q2_4" class="block text-xs font-bold text-slate-500 mb-1">算式記錄區（交卷後對照參考算式）：</label>
+            <textarea id="eq_q2_4" rows="2" class="w-full rounded-xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-400 p-3 text-sm outline-none transition resize-y" placeholder="請寫下你的計算過程..."></textarea>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-slate-700">答：</span>
+            <input type="text" inputmode="numeric" id="q2_4" class="input-field w-24 text-center font-bold text-indigo-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+            <span id="fb_q2_4" class="feedback-badge text-sm font-bold ml-1"></span>
+          </div>
+        </div>
+
+        <div class="solution-box hidden mt-2 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-900 space-y-1">
+          <p class="font-bold text-indigo-700">💡 參考算式：</p>
+          <p class="font-medium">25 ÷ 3 ＝ 8…1，餘 1，是 2</p>
+          <p><strong>答：2</strong></p>
+        </div>
+      </div>
+
+      <!-- (5) 空心正方形花片 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-indigo-600 text-lg">(5)</span>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+            樂樂要排成每邊 <strong class="text-indigo-700">10 個</strong> 花片的空心正方形，她須要幾個花片？
+          </p>
+        </div>
+
+        <div class="pl-0 sm:pl-7 space-y-3">
+          <div>
+            <label for="eq_q2_5" class="block text-xs font-bold text-slate-500 mb-1">算式記錄區（交卷後對照參考算式）：</label>
+            <textarea id="eq_q2_5" rows="2" class="w-full rounded-xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-400 p-3 text-sm outline-none transition resize-y" placeholder="請寫下你的計算過程..."></textarea>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-slate-700">答：</span>
+            <input type="text" inputmode="numeric" id="q2_5" class="input-field w-24 text-center font-bold text-indigo-700 bg-white border-2 border-slate-300 rounded-xl px-2 py-1.5 outline-none" placeholder="填入答案">
+            <span class="font-medium text-slate-700">個</span>
+            <span id="fb_q2_5" class="feedback-badge text-sm font-bold ml-1"></span>
+          </div>
+        </div>
+
+        <div class="solution-box hidden mt-2 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-900 space-y-1">
+          <p class="font-bold text-indigo-700">💡 參考算式：</p>
+          <p class="font-medium">10 × 4 － 4 ＝ 36</p>
+          <p><strong>答：36 個</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部操作列 -->
+    <div class="pt-4 flex flex-wrap items-center justify-center gap-4">
+      <button onclick="gradeQuiz()" class="px-8 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-lg shadow-lg shadow-blue-200 transition cursor-pointer flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span>交卷批改</span>
+      </button>
+      <button onclick="resetQuiz()" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-300 font-bold text-lg shadow-sm transition cursor-pointer">
+        重新作答
+      </button>
+    </div>
+
+  </main>
+
+  <script>
+    // 題目設定與正確答案（共 18 個計分欄位：第一大題 13 格×5分=65分，第二大題 5 題×7分=35分）
+    const answerKey = {
+      // 第一大題
+      q1_1_1: { ans: '350', score: 5, part: 1, type: 'num' },
+      q1_1_2: { ans: '99.5', score: 5, part: 1, type: 'num' },
+      q1_1_3: { ans: '570', score: 5, part: 1, type: 'num' },
+      q1_2_1: { ans: '12', score: 5, part: 1, type: 'num' },
+      q1_2_2: { ans: '18', score: 5, part: 1, type: 'num' },
+      q1_2_3: { ans: '24', score: 5, part: 1, type: 'num' },
+      q1_3_1: { ans: '14', score: 5, part: 1, type: 'num' },
+      q1_3_2: { ans: '18', score: 5, part: 1, type: 'num' },
+      q1_3_3: { ans: '42', score: 5, part: 1, type: 'num' },
+      q1_4_1: { ans: '240', score: 5, part: 1, type: 'num' },
+      q1_4_2: { ans: '320', score: 5, part: 1, type: 'num' },
+      q1_4_3: { ans: '416', score: 5, part: 1, type: 'num' },
+      q1_4_4: { ans: '總金額÷枝數＝8', score: 5, part: 1, type: 'relation' },
+      // 第二大題
+      q2_1: { ans: '8', score: 7, part: 2, type: 'num' },
+      q2_2: { ans: '70', score: 7, part: 2, type: 'num' },
+      q2_3: { ans: '12', score: 7, part: 2, type: 'num' },
+      q2_4: { ans: '2', score: 7, part: 2, type: 'num' },
+      q2_5: { ans: '36', score: 7, part: 2, type: 'num' }
+    };
+
+    const allInputIds = Object.keys(answerKey);
+    let solutionsVisible = false;
+
+    // 監聽輸入框變化以更新作答進度
+    allInputIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', updateProgress);
+      }
+    });
+
+    // 更新作答進度條
+    function updateProgress() {
+      let answered = 0;
+      allInputIds.forEach(id => {
+        const val = document.getElementById(id).value.trim();
+        if (val !== '') answered++;
+      });
+      const total = allInputIds.length;
+      const pct = Math.round((answered / total) * 100);
+      document.getElementById('progress-text').textContent = `${answered} / ${total}`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    // 標準化關係式字串（移除空白、全形轉半形符號、將支視為枝）
+    function normalizeRelation(str) {
+      return str
+        .replace(/\s+/g, '')
+        .replace(/＝/g, '=')
+        .replace(/÷/g, '/')
+        .replace(/／/g, '/')
+        .replace(/×/g, '*')
+        .replace(/＊/g, '*')
+        .replace(/x/gi, '*')
+        .replace(/支/g, '枝')
+        .replace(/元/g, '');
+    }
+
+    // 檢查關係式是否正確
+    function checkRelation(userVal) {
+      const norm = normalizeRelation(userVal);
+      if (!norm) return false;
+      const validPatterns = [
+        '總金額/枝數=8',
+        '8=總金額/枝數',
+        '枝數*8=總金額',
+        '8*枝數=總金額',
+        '總金額=枝數*8',
+        '總金額=8*枝數',
+        '總金額/8=枝數',
+        '枝數=總金額/8'
+      ];
+      return validPatterns.includes(norm);
+    }
+
+    // 交卷批改
+    function gradeQuiz() {
+      let scorePart1 = 0;
+      let scorePart2 = 0;
+
+      allInputIds.forEach(id => {
+        const cfg = answerKey[id];
+        const inputEl = document.getElementById(id);
+        const fbEl = document.getElementById(`fb_${id}`);
+        const rawVal = inputEl.value.trim();
+
+        let isCorrect = false;
+        if (cfg.type === 'num') {
+          // 移除空白與千分位逗號後比對數值
+          const cleaned = rawVal.replace(/[\s,]/g, '');
+          if (cleaned !== '' && !isNaN(cleaned) && parseFloat(cleaned) === parseFloat(cfg.ans)) {
+            isCorrect = true;
+          }
+        } else if (cfg.type === 'relation') {
+          isCorrect = checkRelation(rawVal);
+        }
+
+        // 重設樣式
+        inputEl.classList.remove('correct-input', 'wrong-input');
+
+        if (isCorrect) {
+          inputEl.classList.add('correct-input');
+          fbEl.innerHTML = `<span class="text-green-600">✔ 正確</span>`;
+          if (cfg.part === 1) scorePart1 += cfg.score;
+          else scorePart2 += cfg.score;
+        } else {
+          inputEl.classList.add('wrong-input');
+          const msg = rawVal === '' ? '未作答' : '錯誤';
+          fbEl.innerHTML = `<span class="text-red-600">✘ ${msg}（正解：${cfg.ans}）</span>`;
+        }
+      });
+
+      const totalScore = scorePart1 + scorePart2;
+      document.getElementById('score-part1').textContent = scorePart1;
+      document.getElementById('score-part2').textContent = scorePart2;
+      document.getElementById('score-total').textContent = totalScore;
+
+      // 依分數給與鼓勵評語
+      const commentEl = document.getElementById('score-comment');
+      if (totalScore === 100) {
+        commentEl.textContent = '🎉 太厲害了！滿分 100 分！';
+      } else if (totalScore >= 85) {
+        commentEl.textContent = '🌟 表現很棒！離滿分只差一點點！';
+      } else if (totalScore >= 60) {
+        commentEl.textContent = '👍 不錯喔！看看紅色標記的題目再加強一下！';
+      } else {
+        commentEl.textContent = '💪 加油！參考下方的詳解再練習一次吧！';
+      }
+
+      // 顯示總分卡片與全部詳解
+      const scoreCard = document.getElementById('score-card');
+      scoreCard.classList.remove('hidden');
+      setSolutionsVisibility(true);
+
+      // 平滑捲動到頂部看總分
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 設定詳解顯示狀態
+    function setSolutionsVisibility(show) {
+      solutionsVisible = show;
+      const boxes = document.querySelectorAll('.solution-box');
+      boxes.forEach(box => {
+        if (show) box.classList.remove('hidden');
+        else box.classList.add('hidden');
+      });
+      document.getElementById('toggle-solutions-text').textContent = show ? '🙈 隱藏全部詳解' : '👁 顯示全部詳解';
+    }
+
+    // 切換全部詳解
+    function toggleAllSolutions() {
+      setSolutionsVisibility(!solutionsVisible);
+    }
+
+    // 重新作答
+    function resetQuiz() {
+      allInputIds.forEach(id => {
+        const inputEl = document.getElementById(id);
+        inputEl.value = '';
+        inputEl.classList.remove('correct-input', 'wrong-input');
+        document.getElementById(`fb_${id}`).innerHTML = '';
+      });
+
+      // 清空算式記錄區
+      ['eq_q2_1', 'eq_q2_2', 'eq_q2_3', 'eq_q2_4', 'eq_q2_5'].forEach(id => {
+        const ta = document.getElementById(id);
+        if (ta) ta.value = '';
+      });
+
+      document.getElementById('score-card').classList.add('hidden');
+      setSolutionsVisibility(false);
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 填入範例答案（方便老師快速預覽批改效果）
+    function fillSampleAnswers() {
+      allInputIds.forEach(id => {
+        document.getElementById(id).value = answerKey[id].ans;
+      });
+      document.getElementById('eq_q2_1').value = '2×4＝8';
+      document.getElementById('eq_q2_2').value = '5×（12＋2）＝70';
+      document.getElementById('eq_q2_3').value = '4×3＝12';
+      document.getElementById('eq_q2_4').value = '25÷3＝8…1，餘 1，是 2';
+      document.getElementById('eq_q2_5').value = '10×4－4＝36';
+      updateProgress();
+    }
+  </script>
+</body>
+</html>
