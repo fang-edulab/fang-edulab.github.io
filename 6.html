@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6上數學 互動式線上解題系統</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 繁體中文字型 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fef9c3 100%);
+      min-height: 100vh;
+    }
+    /* 自訂捲軸美化 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    /* 卡片進場動畫 */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.35s ease-out forwards;
+    }
+    /* 答對微彈跳 */
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: pop 0.3s ease-in-out;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+  <!-- 頂部導覽與即時儀表板 -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- 標題區 -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-500 flex items-center justify-center text-white text-2xl shadow-md shrink-0">
+            📐
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-black text-slate-800 tracking-tight">
+              6上數學 互動式線上解題系統
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              第8回：7. 速率 ｜ 第9回：8. 數量關係(1)
+            </p>
+          </div>
+        </div>
+
+        <!-- 計分與進度摘要 -->
+        <div class="flex items-center gap-2 sm:gap-4 bg-sky-50 px-3 sm:px-4 py-2 rounded-2xl border border-sky-100">
+          <div class="text-center">
+            <div class="text-[11px] font-bold text-slate-500">已作答</div>
+            <div class="text-sm sm:text-base font-black text-sky-700">
+              <span id="stat-answered">0</span> / <span id="stat-total">0</span>
+            </div>
+          </div>
+          <div class="w-px h-7 bg-sky-200"></div>
+          <div class="text-center">
+            <div class="text-[11px] font-bold text-slate-500">答對題數</div>
+            <div class="text-sm sm:text-base font-black text-emerald-600" id="stat-correct">0</div>
+          </div>
+          <div class="w-px h-7 bg-sky-200"></div>
+          <div class="text-center">
+            <div class="text-[11px] font-bold text-slate-500">目前得分</div>
+            <div class="text-sm sm:text-base font-black text-amber-600">
+              <span id="stat-score">0</span> <span class="text-xs font-bold text-slate-400">分</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="mt-3">
+        <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+          <span>學習進度</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 單元切換分頁與操作按鈕 -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <nav class="flex flex-wrap gap-1.5" aria-label="單元切換">
+          <button onclick="switchTab('unit8')" id="tab-unit8" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-sky-500 text-white shadow-sm">
+            第8回：7. 速率
+          </button>
+          <button onclick="switchTab('unit9')" id="tab-unit9" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+            第9回：8. 數量關係(1)
+          </button>
+          <button onclick="switchTab('all')" id="tab-all" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+            全部測驗／總覽
+          </button>
+        </nav>
+
+        <div class="flex gap-2">
+          <button onclick="checkAllQuestions()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition-all active:scale-95 flex items-center gap-1">
+            <span>✅</span> 全部對答案
+          </button>
+          <button onclick="openResetModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-all active:scale-95 flex items-center gap-1">
+            <span>🔄</span> 重新作答
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-5xl mx-auto px-4 mt-6 space-y-8" id="quiz-container">
+    <!-- 題目將由 JavaScript 動態渲染 -->
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="max-w-5xl mx-auto px-4 mt-12 text-center text-xs text-slate-500 font-medium">
+    加油！每天練習一點點，數學越來越厲害 🌟
+  </footer>
+
+  <!-- 自訂訊息提示框 (Toast) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast-content" class="px-5 py-3 rounded-2xl shadow-lg font-bold text-sm text-white flex items-center gap-2 bg-slate-800">
+      <span id="toast-icon">💡</span>
+      <span id="toast-message">訊息</span>
+    </div>
+  </div>
+
+  <!-- 重新作答確認 Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 animate-fade-in">
+      <div class="text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center text-3xl mb-3">
+          🔄
+        </div>
+        <h3 class="text-lg font-black text-slate-800">確定要重新作答嗎？</h3>
+        <p class="text-sm text-slate-500 mt-2">
+          這將會清除你目前填寫的所有答案與分數，讓你重新挑戰一次！
+        </p>
+      </div>
+      <div class="mt-6 flex gap-3">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors">
+          取消
+        </button>
+        <button onclick="confirmResetAll()" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition-colors">
+          確定清除
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 題庫資料結構
+     * 包含：
+     * - unit8: 第8回 7. 速率
+     * - unit9: 第9回 8. 數量關係(1)
+     */
+    const QUIZ_DATA = [
+      // ==================== 第8回：7. 速率 ====================
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '一、選擇題（每題 5 分）',
+        id: 'u8_c1',
+        type: 'choice',
+        points: 5,
+        question: '1. 100 公尺賽跑，甲花了 16 秒鐘，乙花了 15 秒鐘，誰跑的比較快？',
+        options: [
+          { value: '1', label: '① 甲' },
+          { value: '2', label: '② 乙' },
+          { value: '3', label: '③ 一樣快' },
+          { value: '4', label: '④ 不能比較' }
+        ],
+        answer: '2',
+        answerText: '② 乙',
+        explanation: '距離相同（都是 100 公尺），花的時間越短表示跑得越快。因為 15 秒 < 16 秒，所以乙跑得比較快。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '一、選擇題（每題 5 分）',
+        id: 'u8_c2',
+        type: 'choice',
+        points: 5,
+        question: '2. 甲車分速是 750 公尺，乙車時速是 52 公里，哪一輛車的速率比較快？',
+        options: [
+          { value: '1', label: '① 甲車' },
+          { value: '2', label: '② 乙車' },
+          { value: '3', label: '③ 一樣快' },
+          { value: '4', label: '④ 不能比較' }
+        ],
+        answer: '2',
+        answerText: '② 乙車',
+        explanation: '先統一單位！\n甲車：750 × 60 ＝ 45000 公尺／時 ＝ 45 公里／時\n乙車：52 公里／時\n因為 45 < 52，所以乙車比較快。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '一、選擇題（每題 5 分）',
+        id: 'u8_c3',
+        type: 'choice',
+        points: 5,
+        question: '3. 曉華走了 2 公里，新容走了 3 公里，敏惠走了 4 公里，誰走得最快？',
+        options: [
+          { value: '1', label: '① 曉華' },
+          { value: '2', label: '② 新容' },
+          { value: '3', label: '③ 敏惠' },
+          { value: '4', label: '④ 不能比較' }
+        ],
+        answer: '4',
+        answerText: '④ 不能比較',
+        explanation: '題目只給了「距離」，缺少每個人「花費的時間」，因此無法計算或比較速率。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '一、選擇題（每題 5 分）',
+        id: 'u8_c4',
+        type: 'choice',
+        points: 5,
+        question: '4. 時速 54 公里，秒速是多少公尺？',
+        options: [
+          { value: '1', label: '① 10 公尺' },
+          { value: '2', label: '② 12 公尺' },
+          { value: '3', label: '③ 15 公尺' },
+          { value: '4', label: '④ 18 公尺' }
+        ],
+        answer: '3',
+        answerText: '③ 15 公尺',
+        explanation: '54 公里 ＝ 54000 公尺；1 小時 ＝ 3600 秒。\n54000 ÷ 3600 ＝ 15（公尺／秒）。'
+      },
+
+      // 二、填填看
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '二、填填看（每格 4 分）',
+        id: 'u8_f1',
+        type: 'fill',
+        points: 4,
+        question: '1. 360 公里／時 ＝ [   ] 公里／分',
+        inputs: [{ id: 'u8_f1_a', prefix: '360 公里／時 ＝', suffix: '公里／分', answer: '6' }],
+        explanation: '1 小時 ＝ 60 分鐘。\n360 ÷ 60 ＝ 6（公里／分）。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '二、填填看（每格 4 分）',
+        id: 'u8_f2',
+        type: 'fill',
+        points: 4,
+        question: '2. 分速 360 公尺 ＝ 秒速 [   ] 公尺',
+        inputs: [{ id: 'u8_f2_a', prefix: '分速 360 公尺 ＝ 秒速', suffix: '公尺', answer: '6' }],
+        explanation: '1 分鐘 ＝ 60 秒鐘。\n360 ÷ 60 ＝ 6（公尺／秒）。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '二、填填看（每格 4 分）',
+        id: 'u8_f3',
+        type: 'fill',
+        points: 8,
+        question: '3. 時速 24 公里 ＝ 分速 [   ] 公里 ＝ 分速 [   ] 公尺',
+        inputs: [
+          { id: 'u8_f3_a', prefix: '時速 24 公里 ＝ 分速', suffix: '公里', answer: '0.4' },
+          { id: 'u8_f3_b', prefix: '＝ 分速', suffix: '公尺', answer: '400' }
+        ],
+        explanation: '24 ÷ 60 ＝ 0.4（公里／分）。\n0.4 公里 ＝ 0.4 × 1000 ＝ 400（公尺／分）。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '二、填填看（每格 4 分）',
+        id: 'u8_f4',
+        type: 'fill',
+        points: 8,
+        question: '4. 10.8 公里／時 ＝ [   ] 公尺／時 ＝ [   ] 公尺／秒',
+        inputs: [
+          { id: 'u8_f4_a', prefix: '10.8 公里／時 ＝', suffix: '公尺／時', answer: '10800' },
+          { id: 'u8_f4_b', prefix: '＝', suffix: '公尺／秒', answer: '3' }
+        ],
+        explanation: '10.8 × 1000 ＝ 10800（公尺／時）。\n10800 ÷ 3600 ＝ 3（公尺／秒）。'
+      },
+
+      // 三、做做看
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '三、做做看（每題 8 分）',
+        id: 'u8_d1',
+        type: 'fill',
+        points: 8,
+        question: '1. 兩人三腳競賽，六年甲班花了 18 秒鐘，六年乙班花了 20 秒鐘，哪一班跑的比較快？',
+        inputs: [{ id: 'u8_d1_a', prefix: '答：', suffix: '', placeholder: '例如：六年甲班', answer: '六年甲班', aliases: ['甲班', '六甲'] }],
+        explanation: '距離相同，花的時間越短，跑得越快。\n因為 18 < 20，所以是「六年甲班」跑得比較快。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '三、做做看（每題 8 分）',
+        id: 'u8_d2',
+        type: 'fill',
+        points: 8,
+        question: '2. 爸爸開車 1 小時行駛了 100 公里，叔叔開車 1 小時行駛了 105 公里，誰開得比較快？',
+        inputs: [{ id: 'u8_d2_a', prefix: '答：', suffix: '', placeholder: '例如：叔叔', answer: '叔叔' }],
+        explanation: '時間相同（都是 1 小時），移動的距離越長，開得越快。\n因為 100 < 105，所以是「叔叔」開得比較快。'
+      },
+
+      // 四、應用題
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '四、應用題（每題 8 分）',
+        id: 'u8_w1',
+        type: 'fill',
+        points: 8,
+        question: '1. 小白鳥的飛行速率是 39 公里／時，以此速率飛行 75 分鐘，共可飛行幾公里？',
+        inputs: [{ id: 'u8_w1_a', prefix: '答：', suffix: '公里', answer: '48.75' }],
+        explanation: '先算出分速：39 ÷ 60 ＝ 0.65（公里／分）\n再乘以 75 分鐘：0.65 × 75 ＝ 48.75（公里）。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '四、應用題（每題 8 分）',
+        id: 'u8_w2',
+        type: 'fill',
+        points: 8,
+        question: '2. 安妮參加兩地來回健走，兩地距離 9 公里，去程花了 3.2 小時，回程花了 4.8 小時，安妮健走的平均速率是幾公里／時？',
+        inputs: [{ id: 'u8_w2_a', prefix: '答：', suffix: '公里／時', answer: '2.25' }],
+        explanation: '總距離：9 × 2 ＝ 18（公里）\n總時間：3.2 ＋ 4.8 ＝ 8（小時）\n平均速率 ＝ 總距離 ÷ 總時間 ＝ 18 ÷ 8 ＝ 2.25（公里／時）。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '四、應用題（每題 8 分）',
+        id: 'u8_w3',
+        type: 'fill',
+        points: 8,
+        question: '3. 海水深約 1.16 公里，由船底發出聲音，經過 1.6 秒聽到由海底傳來回音，聲音在水中傳播的平均速率大約是幾公里／秒？',
+        inputs: [{ id: 'u8_w3_a', prefix: '答：約', suffix: '公里／秒', answer: '1.45' }],
+        explanation: '聲音是「來回」一趟，所以總距離是：1.16 × 2 ＝ 2.32（公里）\n平均速率 ＝ 2.32 ÷ 1.6 ＝ 1.45（公里／秒）。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '四、應用題（每題 8 分）',
+        id: 'u8_w4',
+        type: 'fill',
+        points: 8,
+        question: '4. 曉玉 5 分鐘走 250 公尺，茜茜 6 分鐘走 270 公尺，兩人同時同地同方向走 15 分鐘後，相距多少公尺？',
+        inputs: [{ id: 'u8_w4_a', prefix: '答：', suffix: '公尺', answer: '75' }],
+        explanation: '曉玉分速：250 ÷ 5 ＝ 50（公尺／分）\n茜茜分速：270 ÷ 6 ＝ 45（公尺／分）\n同方向每分鐘相差 50 － 45 ＝ 5 公尺\n15 分鐘後相距：5 × 15 ＝ 75（公尺）。'
+      },
+      {
+        unit: 'unit8',
+        unitTitle: '第8回：7. 速率',
+        section: '四、應用題（每題 8 分）',
+        id: 'u8_w5',
+        type: 'fill',
+        points: 8,
+        question: '5. 小育走路時速是 3 公里，小珍 1 分鐘走 42 公尺，兩人同時同地相反方向出發，30 分鐘後，兩人相距多少公尺？',
+        inputs: [{ id: 'u8_w5_a', prefix: '答：', suffix: '公尺', answer: '2760' }],
+        explanation: '小育分速：3 公里 ＝ 3000 公尺；3000 ÷ 60 ＝ 50（公尺／分）\n小珍分速：42（公尺／分）\n相反方向每分鐘共相距 50 ＋ 42 ＝ 92 公尺\n30 分鐘後相距：92 × 30 ＝ 2760（公尺）。'
+      },
+
+      // ==================== 第9回：8. 數量關係(1) ====================
+      {
+        unit: 'unit9',
+        unitTitle: '第9回：8. 數量關係(1)',
+        section: '一、做做看',
+        id: 'u9_d1',
+        type: 'fill',
+        points: 9,
+        question: '1. 下面是美麗冰果店賣出綜合雪花冰的總金額和碗數關係表，回答下面問題：',
+        tableHtml: `
+          <div class="overflow-x-auto my-3">
+            <table class="w-full max-w-md border-collapse text-center text-sm bg-white rounded-xl overflow-hidden shadow-sm border border-sky-200">
+              <tr class="bg-sky-100 text-sky-900 font-bold">
+                <th class="border border-sky-200 px-3 py-2">碗數(碗)</th>
+                <td class="border border-sky-200 px-3 py-2">2</td>
+                <td class="border border-sky-200 px-3 py-2">4</td>
+                <td class="border border-sky-200 px-3 py-2">5</td>
+                <td class="border border-sky-200 px-3 py-2">6</td>
+              </tr>
+              <tr class="font-medium">
+                <th class="border border-sky-200 px-3 py-2 bg-sky-50 text-sky-900 font-bold">總金額(元)</th>
+                <td class="border border-sky-200 px-3 py-2">160</td>
+                <td class="border border-sky-200 px-3 py-2">320</td>
+                <td class="border border-sky-200 px-3 py-2">400</td>
+                <td class="border border-sky-200 px-3 py-2 font-black text-rose-500">?</td>
+              </tr>
+            </table>
+          </div>
+        `,
+        inputs: [
+          { id: 'u9_d1_a', prefix: '① 1 碗綜合雪花冰賣', suffix: '元', answer: '80' },
+          { id: 'u9_d1_b', prefix: '② 總金額 ÷ 碗數 ＝', suffix: '', answer: '80' },
+          { id: 'u9_d1_c', prefix: '③ 表格中的「?」是', suffix: '', answer: '480' }
+        ],
+        explanation: '① 160 ÷ 2 ＝ 80（元）。\n② 每一組「總金額 ÷ 碗數」都是 80。\n③ 6 碗的總金額 ＝ 80 × 6 ＝ 480（元）。'
+      },
+      {
+        unit: 'unit9',
+        unitTitle: '第9回：8. 數量關係(1)',
+        section: '一、做做看',
+        id: 'u9_d2',
+        type: 'fill',
+        points: 12,
+        question: '2. 阿偉和媽媽一起搭火車，座位號碼是 26 號、27 號（每排 4 個座位）。完成下表第 3 排，並回答阿偉把靠窗讓給媽媽後，自己該坐幾號、在第幾排？',
+        tableHtml: `
+          <div class="overflow-x-auto my-3">
+            <table class="w-full max-w-md border-collapse text-center text-sm bg-white rounded-xl overflow-hidden shadow-sm border border-sky-200">
+              <tr class="bg-sky-100 text-sky-900 font-bold">
+                <th class="border border-sky-200 px-2 py-2"></th>
+                <th class="border border-sky-200 px-2 py-2">左窗</th>
+                <th class="border border-sky-200 px-2 py-2">左道</th>
+                <th class="border border-sky-200 px-2 py-2 bg-slate-100 text-slate-500">走</th>
+                <th class="border border-sky-200 px-2 py-2">右道</th>
+                <th class="border border-sky-200 px-2 py-2">右窗</th>
+              </tr>
+              <tr>
+                <td class="border border-sky-200 px-2 py-1.5 font-bold bg-sky-50">第1排</td>
+                <td class="border border-sky-200 px-2 py-1.5">1</td>
+                <td class="border border-sky-200 px-2 py-1.5">4</td>
+                <td class="border border-sky-200 px-2 py-1.5 bg-slate-50 text-slate-400"></td>
+                <td class="border border-sky-200 px-2 py-1.5">3</td>
+                <td class="border border-sky-200 px-2 py-1.5">2</td>
+              </tr>
+              <tr>
+                <td class="border border-sky-200 px-2 py-1.5 font-bold bg-sky-50">第2排</td>
+                <td class="border border-sky-200 px-2 py-1.5">5</td>
+                <td class="border border-sky-200 px-2 py-1.5">8</td>
+                <td class="border border-sky-200 px-2 py-1.5 bg-slate-50 text-slate-400">道</td>
+                <td class="border border-sky-200 px-2 py-1.5">7</td>
+                <td class="border border-sky-200 px-2 py-1.5">6</td>
+              </tr>
+              <tr>
+                <td class="border border-sky-200 px-2 py-1.5 font-bold bg-sky-50">第3排</td>
+                <td class="border border-sky-200 px-2 py-1.5">9</td>
+                <td class="border border-sky-200 px-2 py-1.5 font-black text-rose-500">(A)</td>
+                <td class="border border-sky-200 px-2 py-1.5 bg-slate-50 text-slate-400"></td>
+                <td class="border border-sky-200 px-2 py-1.5">11</td>
+                <td class="border border-sky-200 px-2 py-1.5 font-black text-rose-500">(B)</td>
+              </tr>
+            </table>
+          </div>
+        `,
+        inputs: [
+          { id: 'u9_d2_a', prefix: '第3排左道 (A) ＝', suffix: '', answer: '12' },
+          { id: 'u9_d2_b', prefix: '第3排右窗 (B) ＝', suffix: '', answer: '10' },
+          { id: 'u9_d2_c', prefix: '阿偉自己坐', suffix: '號', answer: '27' },
+          { id: 'u9_d2_d', prefix: '在第', suffix: '排', answer: '7' }
+        ],
+        explanation: '規律：除以 4 餘 1 是左窗、餘 2 是右窗、餘 3 是右道、整除是左道。\n第3排左道(A)是 12，右窗(B)是 10。\n26 ÷ 4 ＝ 6 … 2（右窗，給媽媽）；27 ÷ 4 ＝ 6 … 3（右道，阿偉）。\n6 ＋ 1 ＝ 7，所以在第 7 排。'
+      },
+      {
+        unit: 'unit9',
+        unitTitle: '第9回：8. 數量關係(1)',
+        section: '一、做做看',
+        id: 'u9_d3',
+        type: 'fill',
+        points: 8,
+        question: '3. 16 個花片可以剛好排成每邊 5 個的空心正方形。如果要排成每邊 31 個花片的空心正方形，共需要幾個花片？',
+        inputs: [{ id: 'u9_d3_a', prefix: '答：', suffix: '個', answer: '120' }],
+        explanation: '正方形有 4 條邊，但四個角落的花片被重複算了 1 次，所以要減掉 4。\n31 × 4 － 4 ＝ 124 － 4 ＝ 120（個）。'
+      },
+      {
+        unit: 'unit9',
+        unitTitle: '第9回：8. 數量關係(1)',
+        section: '一、做做看',
+        id: 'u9_d4',
+        type: 'fill',
+        points: 9,
+        question: '4. 小澤用一條長 60 公分的繩子圍成正多邊形（關係：邊長 × 邊數 ＝ 60），請完成表格空格：',
+        tableHtml: `
+          <div class="overflow-x-auto my-3">
+            <table class="w-full max-w-md border-collapse text-center text-sm bg-white rounded-xl overflow-hidden shadow-sm border border-sky-200">
+              <tr class="bg-sky-100 text-sky-900 font-bold">
+                <th class="border border-sky-200 px-3 py-2">邊長(公分)</th>
+                <td class="border border-sky-200 px-3 py-2">15</td>
+                <td class="border border-sky-200 px-3 py-2 font-black text-rose-500">(A)</td>
+                <td class="border border-sky-200 px-3 py-2">10</td>
+                <td class="border border-sky-200 px-3 py-2">6</td>
+              </tr>
+              <tr class="font-medium">
+                <th class="border border-sky-200 px-3 py-2 bg-sky-50 text-sky-900 font-bold">邊數(個)</th>
+                <td class="border border-sky-200 px-3 py-2">4</td>
+                <td class="border border-sky-200 px-3 py-2">5</td>
+                <td class="border border-sky-200 px-3 py-2 font-black text-rose-500">(B)</td>
+                <td class="border border-sky-200 px-3 py-2 font-black text-rose-500">(C)</td>
+              </tr>
+            </table>
+          </div>
+        `,
+        inputs: [
+          { id: 'u9_d4_a', prefix: '邊數 5 → 邊長 (A) ＝', suffix: '公分', answer: '12' },
+          { id: 'u9_d4_b', prefix: '邊長 10 → 邊數 (B) ＝', suffix: '個', answer: '6' },
+          { id: 'u9_d4_c', prefix: '邊長 6 → 邊數 (C) ＝', suffix: '個', answer: '10' }
+        ],
+        explanation: '邊長 × 邊數 ＝ 60。\n(A) 60 ÷ 5 ＝ 12\n(B) 60 ÷ 10 ＝ 6\n(C) 60 ÷ 6 ＝ 10。'
+      },
+      {
+        unit: 'unit9',
+        unitTitle: '第9回：8. 數量關係(1)',
+        section: '一、做做看',
+        id: 'u9_d5',
+        type: 'fill',
+        points: 9,
+        question: '5. 子涵 10 歲時，爸爸是 38 歲（關係：爸爸年齡 － 子涵年齡 ＝ 28），請完成表格空格：',
+        tableHtml: `
+          <div class="overflow-x-auto my-3">
+            <table class="w-full max-w-md border-collapse text-center text-sm bg-white rounded-xl overflow-hidden shadow-sm border border-sky-200">
+              <tr class="bg-sky-100 text-sky-900 font-bold">
+                <th class="border border-sky-200 px-3 py-2">爸爸年齡(歲)</th>
+                <td class="border border-sky-200 px-3 py-2">38</td>
+                <td class="border border-sky-200 px-3 py-2 font-black text-rose-500">(A)</td>
+                <td class="border border-sky-200 px-3 py-2">45</td>
+                <td class="border border-sky-200 px-3 py-2 font-black text-rose-500">(C)</td>
+              </tr>
+              <tr class="font-medium">
+                <th class="border border-sky-200 px-3 py-2 bg-sky-50 text-sky-900 font-bold">子涵年齡(歲)</th>
+                <td class="border border-sky-200 px-3 py-2">10</td>
+                <td class="border border-sky-200 px-3 py-2">12</td>
+                <td class="border border-sky-200 px-3 py-2 font-black text-rose-500">(B)</td>
+                <td class="border border-sky-200 px-3 py-2">20</td>
+              </tr>
+            </table>
+          </div>
+        `,
+        inputs: [
+          { id: 'u9_d5_a', prefix: '子涵 12 歲 → 爸爸 (A) ＝', suffix: '歲', answer: '40' },
+          { id: 'u9_d5_b', prefix: '爸爸 45 歲 → 子涵 (B) ＝', suffix: '歲', answer: '17' },
+          { id: 'u9_d5_c', prefix: '子涵 20 歲 → 爸爸 (C) ＝', suffix: '歲', answer: '48' }
+        ],
+        explanation: '兩人年齡差永遠是 38 － 10 ＝ 28 歲。\n(A) 12 ＋ 28 ＝ 40\n(B) 45 － 28 ＝ 17\n(C) 20 ＋ 28 ＝ 48。'
+      },
+
+      // 二、應用題
+      {
+        unit: 'unit9',
+        unitTitle: '第9回：8. 數量關係(1)',
+        section: '二、應用題（每小題 9 分）',
+        id: 'u9_w1',
+        type: 'fill',
+        points: 9,
+        question: '1. 小郭去走登山步道，從山下出發，有 3 條步道抵達山腰的休息涼亭，涼亭有 3 條步道可以抵達山頂，小郭從山下到山頂有幾種走法？',
+        inputs: [{ id: 'u9_w1_a', prefix: '答：', suffix: '種', answer: '9' }],
+        explanation: '山下到山腰 3 條 × 山腰到山頂 3 條 ＝ 9（種）。'
+      },
+      {
+        unit: 'unit9',
+        unitTitle: '第9回：8. 數量關係(1)',
+        section: '二、應用題（每小題 9 分）',
+        id: 'u9_w2',
+        type: 'fill',
+        points: 27,
+        question: '2. 用 2、4 或 7 組成一個二位數，數字能重複：',
+        inputs: [
+          { id: 'u9_w2_a', prefix: '① 組成二位數，可以有幾種組合？', suffix: '種', answer: '9' },
+          { id: 'u9_w2_b', prefix: '② 組成二位數且是偶數可以有幾種組合？', suffix: '種', answer: '6' },
+          { id: 'u9_w2_c', prefix: '③ 組成二位數且是奇數可以有幾種組合？', suffix: '種', answer: '3' }
+        ],
+        explanation: '① 十位數有 3 種選擇（2、4、7），個位數也有 3 種選擇（數字能重複）→ 3 × 3 ＝ 9（種）。\n② 偶數個位只能是 2 或 4（2種選擇）→ 3 × 2 ＝ 6（種）。\n③ 奇數個位只能是 7（1種選擇）→ 3 × 1 ＝ 3（種）。'
+      }
+    ];
+
+    // 狀態管理
+    let currentTab = 'unit8';
+    // 儲存使用者的回答與狀態 { [qId]: { value/inputs: ..., status: 'correct'|'wrong'|'partial'|null, showHint: boolean } }
+    let userState = {};
+
+    /**
+     * 文字正規化：移除前後與中間空白、常見單位文字，以利比對
+     */
+    function normalizeAnswer(str) {
+      if (!str) return '';
+      return String(str)
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/(公尺\/秒|公里\/時|公里\/分|公尺\/分|公尺|公里|公分|元|個|種|歲|排|號|秒|分|時)/g, '')
+        .toLowerCase();
+    }
+
+    /**
+     * 顯示短暫提示訊息 (Toast)
+     */
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const content = document.getElementById('toast-content');
+      const icon = document.getElementById('toast-icon');
+      const msg = document.getElementById('toast-message');
+
+      const styles = {
+        success: { bg: 'bg-emerald-600', icon: '🎉' },
+        error: { bg: 'bg-rose-500', icon: '💪' },
+        info: { bg: 'bg-sky-600', icon: '💡' }
+      };
+      const st = styles[type] || styles.info;
+
+      content.className = `px-5 py-3 rounded-2xl shadow-lg font-bold text-sm text-white flex items-center gap-2 ${st.bg}`;
+      icon.textContent = st.icon;
+      msg.textContent = message;
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    /**
+     * 切換單元分頁
+     */
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      if (activeBtn) {
+        activeBtn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-sky-500 text-white shadow-sm';
+      }
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * 渲染題目列表
+     */
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      const filtered = currentTab === 'all'
+        ? QUIZ_DATA
+        : QUIZ_DATA.filter(q => q.unit === currentTab);
+
+      // 依單元與大題分組
+      const groups = {};
+      filtered.forEach(q => {
+        const key = `${q.unitTitle}｜${q.section}`;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(q);
+      });
+
+      let html = '';
+      for (const [groupTitle, questions] of Object.entries(groups)) {
+        const [uTitle, sTitle] = groupTitle.split('｜');
+        html += `
+          <section class="space-y-4 animate-fade-in">
+            <div class="flex flex-wrap items-center gap-2 border-l-4 border-sky-500 pl-3 py-1">
+              ${currentTab === 'all' ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">${uTitle}</span>` : ''}
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">${sTitle}</h2>
+            </div>
+            <div class="space-y-4">
+              ${questions.map(q => renderQuestionCard(q)).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      container.innerHTML = html;
+      updateStats();
+    }
+
+    /**
+     * 渲染單一題目卡片
+     */
+    function renderQuestionCard(q) {
+      const st = userState[q.id] || {};
+      const statusBadge = st.status === 'correct'
+        ? `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-700 flex items-center gap-1">✅ 答對 (+${q.points}分)</span>`
+        : st.status === 'wrong'
+        ? `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-600 flex items-center gap-1">❌ 再想想看</span>`
+        : st.status === 'partial'
+        ? `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-700 flex items-center gap-1">⚠️ 部分答對</span>`
+        : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500">${q.points} 分</span>`;
+
+      const borderClass = st.status === 'correct'
+        ? 'border-emerald-300 bg-emerald-50/30'
+        : st.status === 'wrong'
+        ? 'border-rose-300 bg-rose-50/20'
+        : 'border-white hover:border-sky-200 bg-white';
+
+      let bodyHtml = '';
+
+      if (q.type === 'choice') {
+        bodyHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+            ${q.options.map(opt => {
+              const selected = st.choiceValue === opt.value;
+              let optStyle = 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-sky-50 hover:border-sky-300';
+              if (st.status) {
+                if (opt.value === q.answer) {
+                  optStyle = 'bg-emerald-50 border-emerald-400 text-emerald-800 font-bold ring-2 ring-emerald-200';
+                } else if (selected && opt.value !== q.answer) {
+                  optStyle = 'bg-rose-50 border-rose-400 text-rose-700 font-bold';
+                }
+              } else if (selected) {
+                optStyle = 'bg-sky-100 border-sky-500 text-sky-900 font-bold ring-2 ring-sky-200';
+              }
+              return `
+                <button type="button" onclick="selectChoice('${q.id}', '${opt.value}')"
+                  class="text-left px-4 py-3 rounded-2xl border-2 transition-all text-sm sm:text-base flex items-center justify-between ${optStyle}">
+                  <span>${opt.label}</span>
+                  ${st.status && opt.value === q.answer ? '<span class="text-emerald-600 text-lg">✔</span>' : ''}
+                  ${st.status && selected && opt.value !== q.answer ? '<span class="text-rose-500 text-lg">✘</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          ${q.tableHtml || ''}
+          <div class="mt-4 space-y-3">
+            ${q.inputs.map(inp => {
+              const val = (st.inputs && st.inputs[inp.id]) || '';
+              const res = st.inputResults && st.inputResults[inp.id];
+              const inputBorder = res === true
+                ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
+                : res === false
+                ? 'border-rose-400 bg-rose-50 text-rose-800'
+                : 'border-slate-300 focus:border-sky-500 focus:ring-sky-200 bg-slate-50';
+              return `
+                <div class="flex flex-wrap items-center gap-2 text-sm sm:text-base">
+                  <span class="font-bold text-slate-700">${inp.prefix}</span>
+                  <input type="text"
+                    id="input-${inp.id}"
+                    value="${val.replace(/"/g, '&quot;')}"
+                    oninput="handleInput('${q.id}', '${inp.id}', this.value)"
+                    placeholder="${inp.placeholder || '輸入答案'}"
+                    class="w-32 sm:w-36 px-3 py-1.5 rounded-xl border-2 font-bold text-center outline-none focus:ring-2 transition-all ${inputBorder}" />
+                  ${inp.suffix ? `<span class="font-bold text-slate-700">${inp.suffix}</span>` : ''}
+                  ${res === true ? '<span class="text-emerald-600 font-black text-lg">✔</span>' : ''}
+                  ${res === false ? `<span class="text-rose-500 font-bold text-xs bg-rose-100 px-2 py-0.5 rounded-lg">再試試</span>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <article id="card-${q.id}" class="rounded-3xl p-5 sm:p-6 shadow-sm border-2 transition-all ${borderClass}">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+              ${q.question}
+            </h3>
+            <div class="shrink-0">${statusBadge}</div>
+          </div>
+
+          ${bodyHtml}
+
+          <!-- 操作按鈕列 -->
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
+            <button onclick="checkQuestion('${q.id}')" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-95">
+              檢查答案
+            </button>
+            <button onclick="toggleHint('${q.id}')" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs sm:text-sm font-bold transition-all active:scale-95">
+              ${st.showHint ? '🙈 隱藏解析' : '💡 顯示提示／解析'}
+            </button>
+          </div>
+
+          <!-- 解析展開區 -->
+          ${st.showHint ? `
+            <div class="mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-slate-700 leading-relaxed animate-fade-in">
+              <div class="font-black text-amber-800 mb-1 flex items-center gap-1.5">
+                <span>📝</span> 算式與解析
+              </div>
+              <div class="whitespace-pre-line font-medium">${q.explanation}</div>
+              <div class="mt-2 pt-2 border-t border-amber-200/70 font-black text-emerald-700">
+                標準答案：${q.type === 'choice' ? q.answerText : q.inputs.map(i => `${i.answer}${i.suffix ? ' ' + i.suffix : ''}`).join('、')}
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    /**
+     * 選擇題點擊
+     */
+    function selectChoice(qId, value) {
+      if (!userState[qId]) userState[qId] = {};
+      userState[qId].choiceValue = value;
+      userState[qId].status = null; // 重新選擇後重置狀態，等待檢查
+      renderQuiz();
+    }
+
+    /**
+     * 填空題輸入更新
+     */
+    function handleInput(qId, inputId, value) {
+      if (!userState[qId]) userState[qId] = { inputs: {} };
+      if (!userState[qId].inputs) userState[qId].inputs = {};
+      userState[qId].inputs[inputId] = value;
+    }
+
+    /**
+     * 切換提示與解析顯示
+     */
+    function toggleHint(qId) {
+      if (!userState[qId]) userState[qId] = {};
+      userState[qId].showHint = !userState[qId].showHint;
+      renderQuiz();
+    }
+
+    /**
+     * 檢查單題答案
+     */
+    function checkQuestion(qId, silent = false) {
+      const q = QUIZ_DATA.find(item => item.id === qId);
+      if (!q) return;
+      if (!userState[qId]) userState[qId] = {};
+      const st = userState[qId];
+
+      if (q.type === 'choice') {
+        if (!st.choiceValue) {
+          if (!silent) showToast('請先選擇一個選項喔！', 'info');
+          return;
+        }
+        if (st.choiceValue === q.answer) {
+          st.status = 'correct';
+          st.earnedPoints = q.points;
+          if (!silent) showToast('答對了！太棒了！', 'success');
+        } else {
+          st.status = 'wrong';
+          st.earnedPoints = 0;
+          st.showHint = true;
+          if (!silent) showToast('再想想看，幫你打開提示囉！', 'error');
+        }
+      } else {
+        const inputs = st.inputs || {};
+        st.inputResults = {};
+        let correctCount = 0;
+        let hasAny = false;
+
+        q.inputs.forEach(inp => {
+          const rawVal = inputs[inp.id] || '';
+          if (rawVal.trim() !== '') hasAny = true;
+          const normUser = normalizeAnswer(rawVal);
+          const normAns = normalizeAnswer(inp.answer);
+          const aliases = (inp.aliases || []).map(a => normalizeAnswer(a));
+
+          const isMatch = normUser !== '' && (normUser === normAns || aliases.includes(normUser));
+          st.inputResults[inp.id] = isMatch;
+          if (isMatch) correctCount++;
+        });
+
+        if (!hasAny && !silent) {
+          showToast('請先輸入你的答案喔！', 'info');
+          return;
+        }
+
+        if (correctCount === q.inputs.length) {
+          st.status = 'correct';
+          st.earnedPoints = q.points;
+          if (!silent) showToast('完全正確！你真聰明！', 'success');
+        } else if (correctCount > 0) {
+          st.status = 'partial';
+          st.earnedPoints = Math.round((correctCount / q.inputs.length) * q.points);
+          if (!silent) showToast('答對一部分了，再檢查看看其他格！', 'info');
+        } else {
+          st.status = 'wrong';
+          st.earnedPoints = 0;
+          if (!silent) showToast('還沒答對喔，可以點「顯示提示／解析」！', 'error');
+        }
+      }
+
+      if (!silent) renderQuiz();
+    }
+
+    /**
+     * 全部對答案
+     */
+    function checkAllQuestions() {
+      const target = currentTab === 'all' ? QUIZ_DATA : QUIZ_DATA.filter(q => q.unit === currentTab);
+      target.forEach(q => {
+        checkQuestion(q.id, true);
+      });
+      renderQuiz();
+      showToast('已完成批改！快看看你的得分吧！', 'success');
+    }
+
+    /**
+     * 更新頂部統計資訊與進度條
+     */
+    function updateStats() {
+      const total = QUIZ_DATA.length;
+      let answered = 0;
+      let correct = 0;
+      let score = 0;
+
+      QUIZ_DATA.forEach(q => {
+        const st = userState[q.id];
+        if (st && st.status) {
+          answered++;
+          if (st.status === 'correct') correct++;
+          score += (st.earnedPoints || 0);
+        }
+      });
+
+      const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-answered').textContent = answered;
+      document.getElementById('stat-correct').textContent = correct;
+      document.getElementById('stat-score').textContent = score;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    /**
+     * 打開/關閉重新作答確認框
+     */
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function confirmResetAll() {
+      userState = {};
+      closeResetModal();
+      renderQuiz();
+      showToast('已清除所有作答紀錄，重新開始吧！', 'info');
+    }
+
+    // 頁面載入後初始化
+    window.onload = function () {
+      renderQuiz();
+    };
+  </script>
+</body>
+</html>
