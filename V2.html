@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>班級功課與課堂表現加分系統 v2.0</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入繁體中文字體 Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F4F7F6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 美化捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* 觸控點擊回饋微動畫 */
+    .tap-scale:active {
+      transform: scale(0.95);
+    }
+    .student-card {
+      transition: all 0.15s ease-in-out;
+      user-select: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <!-- 內建 SVG 圖示 -->
+        <div class="bg-white/20 p-2 rounded-xl flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black tracking-wide leading-tight flex items-center gap-2">
+            班級功課與課堂表現加分系統
+            <span class="text-xs sm:text-sm bg-white/25 px-2 py-0.5 rounded-lg font-bold tracking-normal">v2.0</span>
+          </h1>
+          <p class="text-xs text-teal-100 mt-0.5" id="headerStats">載入中...</p>
+        </div>
+      </div>
+
+      <!-- 主選單頁籤 -->
+      <nav class="flex overflow-x-auto gap-1.5 pb-1 sm:pb-0 no-scrollbar" aria-label="主選單">
+        <button onclick="switchTab('homework')" id="tab-homework" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition-all bg-white text-teal-700 shadow-sm">
+          📚 交功課登記
+        </button>
+        <button onclick="switchTab('behavior')" id="tab-behavior" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition-all bg-teal-700/40 text-white hover:bg-white/20">
+          ⭐ 課堂表現
+        </button>
+        <button onclick="switchTab('records')" id="tab-records" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition-all bg-teal-700/40 text-white hover:bg-white/20">
+          🏆 積分總表與紀錄
+        </button>
+        <button onclick="switchTab('settings')" id="tab-settings" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition-all bg-teal-700/40 text-white hover:bg-white/20">
+          ⚙️ 設定與備份
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 主要內容區 ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ==================== 分頁一：交功課登記（預設首頁） ==================== -->
+    <section id="view-homework" class="space-y-5">
+      <!-- 控制面板：日期、功課項目、批次按鈕 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
+          <!-- 日期選擇 -->
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+              <span class="text-sm font-bold text-slate-600">📅 日期</span>
+              <input type="date" id="hwDate" onchange="onHwDateOrItemChange()" class="bg-transparent font-bold text-slate-800 outline-none cursor-pointer" />
+            </label>
+            <div id="currentHwTitleBadge" class="px-3.5 py-2 bg-teal-50 border border-teal-200 text-teal-800 font-bold rounded-xl text-sm">
+              目前登記：聯絡簿
+            </div>
+          </div>
+
+          <!-- 快捷操作按鈕 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setAllHomeworkStatus('done')" class="tap-scale px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm flex items-center gap-1.5">
+              ✅ 一鍵全班已交
+            </button>
+            <button onclick="setAllHomeworkStatus('none')" class="tap-scale px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm rounded-xl flex items-center gap-1.5">
+              🔄 一鍵重置未交
+            </button>
+            <button onclick="copyMissingList()" class="tap-scale px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm rounded-xl border border-indigo-200 flex items-center gap-1.5">
+              📋 複製未交名單
+            </button>
+          </div>
+        </div>
+
+        <!-- 功課項目選擇列 -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">選擇功課項目：</div>
+          <div id="hwItemButtons" class="flex flex-wrap gap-2">
+            <!-- 由 JS 動態產生 -->
+          </div>
+          <!-- 選擇「其他」時顯示的自訂項目名稱 -->
+          <div id="hwCustomNameWrap" class="hidden pt-2 flex flex-wrap items-center gap-2">
+            <span class="text-sm font-bold text-teal-700">自訂項目名稱：</span>
+            <input type="text" id="hwCustomName" placeholder="例如：學習單、英文聽寫、美勞..." oninput="onHwCustomNameInput()" class="px-3.5 py-2 border border-teal-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm font-medium w-64 max-w-full bg-teal-50/50" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 狀態循環提示列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-sm">
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 text-slate-600 font-medium">
+          <span class="font-bold text-slate-800">點擊座號切換狀態：</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span> 未繳交 (0分)</span>
+          <span class="text-slate-400">→</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> 已繳交 (+1分)</span>
+          <span class="text-slate-400">→</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-500 ring-2 ring-amber-400 inline-block"></span> 優秀/訂正完成 (+2分)</span>
+        </div>
+      </div>
+
+      <!-- 座號卡片網格（1～25 號大字體） -->
+      <div id="hwStudentGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-7 gap-3">
+        <!-- 由 JS 動態產生 -->
+      </div>
+
+      <!-- 當日該項功課即時統計卡片 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex flex-wrap items-center gap-2">
+          📊 當日繳交統計
+          <span id="statHwLabel" class="text-sm font-medium text-teal-600"></span>
+        </h2>
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div class="text-xs font-bold text-emerald-700">已繳交 (+1)</div>
+            <div id="statDoneCount" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-0.5">0</div>
+          </div>
+          <div class="bg-blue-50 border-2 border-amber-400 rounded-xl p-3">
+            <div class="text-xs font-bold text-blue-800">優秀/訂正完成 (+2)</div>
+            <div id="statGreatCount" class="text-2xl sm:text-3xl font-black text-blue-600 mt-0.5">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+            <div class="text-xs font-bold text-rose-700">尚未繳交 (0)</div>
+            <div id="statMissingCount" class="text-2xl sm:text-3xl font-black text-rose-600 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm">
+          <span class="font-bold text-slate-700">未繳交座號：</span>
+          <span id="statMissingList" class="font-bold text-rose-600">無</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁二：課堂表現（v2.0 完整項目） ==================== -->
+    <section id="view-behavior" class="hidden space-y-5">
+      <!-- 加減分操作面板 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="text-base font-bold text-slate-800">已選取座號：</span>
+            <span id="bhSelectedCount" class="px-3 py-1 bg-teal-600 text-white font-black rounded-full text-sm">0 人</span>
+            <span class="text-xs text-slate-500 hidden sm:inline">（先點選下方座號，再點擊加扣分標籤即可立即紀錄）</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="selectAllBehavior(true)" class="tap-scale px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl">
+              全選
+            </button>
+            <button onclick="selectAllBehavior(false)" class="tap-scale px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl">
+              清除選取
+            </button>
+          </div>
+        </div>
+
+        <!-- 加分項群組（綠色系，共 13 項） -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-black text-emerald-800 flex items-center gap-1.5">
+              ＋ 加分項目（共 13 項，點擊立即加分）
+            </div>
+            <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-emerald-200">
+              <span class="text-xs font-bold text-emerald-700 px-1.5">模式：</span>
+              <button onclick="setQuickPointUnit('plus', 1)" id="plusUnit-1" class="px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-600 text-white">+1</button>
+              <button onclick="setQuickPointUnit('plus', 2)" id="plusUnit-2" class="px-2.5 py-1 rounded-lg text-xs font-black text-emerald-700 hover:bg-emerald-100">+2</button>
+              <button onclick="setQuickPointUnit('plus', 3)" id="plusUnit-3" class="px-2.5 py-1 rounded-lg text-xs font-black text-emerald-700 hover:bg-emerald-100">+3</button>
+            </div>
+          </div>
+          <div id="plusTagContainer" class="flex flex-wrap gap-2">
+            <!-- 由 JS 動態產生 -->
+          </div>
+        </div>
+
+        <!-- 扣分項群組（紅色系，共 17 項） -->
+        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-black text-rose-800 flex items-center gap-1.5">
+              － 扣分項目（共 17 項，點擊立即扣分）
+            </div>
+            <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-rose-200">
+              <span class="text-xs font-bold text-rose-700 px-1.5">模式：</span>
+              <button onclick="setQuickPointUnit('minus', -1)" id="minusUnit--1" class="px-2.5 py-1 rounded-lg text-xs font-black bg-rose-600 text-white">-1</button>
+              <button onclick="setQuickPointUnit('minus', -2)" id="minusUnit--2" class="px-2.5 py-1 rounded-lg text-xs font-black text-rose-700 hover:bg-rose-100">-2</button>
+              <button onclick="setQuickPointUnit('minus', -3)" id="minusUnit--3" class="px-2.5 py-1 rounded-lg text-xs font-black text-rose-700 hover:bg-rose-100">-3</button>
+            </div>
+          </div>
+          <div id="minusTagContainer" class="flex flex-wrap gap-2">
+            <!-- 由 JS 動態產生 -->
+          </div>
+        </div>
+
+        <!-- 自訂原因與直接加扣分 -->
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <input type="text" id="bhReason" placeholder="自訂原因輸入框（例如：主動協助同學、忘記帶課本...）" class="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm font-medium" />
+          <div class="flex items-center gap-2">
+            <button onclick="applyBehaviorPoints(quickPlusUnit, null)" class="tap-scale flex-1 sm:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm whitespace-nowrap">
+              👍 直接加分 (+<span id="customPlusLabel">1</span>)
+            </button>
+            <button onclick="applyBehaviorPoints(quickMinusUnit, null)" class="tap-scale flex-1 sm:flex-none px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl shadow-sm whitespace-nowrap">
+              ⚠️ 直接扣分 (<span id="customMinusLabel">-1</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 座號選取卡片網格 -->
+      <div id="bhStudentGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-7 gap-3">
+        <!-- 由 JS 動態產生 -->
+      </div>
+    </section>
+
+    <!-- ==================== 分頁三：積分總表與紀錄 ==================== -->
+    <section id="view-records" class="hidden space-y-5">
+      <!-- 子選單與匯出列 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="switchRecordSubTab('ranking')" id="subtab-ranking" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white">
+            🏆 總分排行榜
+          </button>
+          <button onclick="switchRecordSubTab('history')" id="subtab-history" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            📜 歷史紀錄明細
+          </button>
+        </div>
+
+        <button onclick="exportCSV()" class="tap-scale px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm flex items-center gap-1.5">
+          📊 匯出 Excel (CSV)
+        </button>
+      </div>
+
+      <!-- 子頁籤：排行榜 -->
+      <div id="record-ranking" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-slate-700 text-sm">全班積分總表</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-500">排序方式：</span>
+            <button onclick="setRankingSort('seat')" id="sortBtn-seat" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white">依座號排序</button>
+            <button onclick="setRankingSort('total')" id="sortBtn-total" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">依總分由高到低排序</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-sm">
+                <th class="py-3 px-4 font-bold w-24 text-center">座號</th>
+                <th class="py-3 px-4 font-bold text-center">功課分</th>
+                <th class="py-3 px-4 font-bold text-center">表現加分</th>
+                <th class="py-3 px-4 font-bold text-center">表現扣分</th>
+                <th class="py-3 px-4 font-bold text-center">總分</th>
+              </tr>
+            </thead>
+            <tbody id="rankingTableBody" class="divide-y divide-slate-100 text-sm sm:text-base">
+              <!-- 由 JS 動態產生 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 子頁籤：歷史紀錄列表（今日 / 全部 + 單筆刪除） -->
+      <div id="record-history" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <button onclick="setHistoryScope('today')" id="histScope-today" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white">今日紀錄</button>
+            <button onclick="setHistoryScope('all')" id="histScope-all" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">全部紀錄</button>
+          </div>
+          <span id="historyCount" class="text-xs font-bold text-slate-500">共 0 筆</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs sm:text-sm">
+                <th class="py-2.5 px-4 font-bold">日期 / 時間</th>
+                <th class="py-2.5 px-4 font-bold">座號</th>
+                <th class="py-2.5 px-4 font-bold">類別</th>
+                <th class="py-2.5 px-4 font-bold">項目 / 原因</th>
+                <th class="py-2.5 px-4 font-bold text-center">分數</th>
+                <th class="py-2.5 px-4 font-bold text-center w-20">操作</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- 由 JS 動態產生 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁四：設定與備份 ==================== -->
+    <section id="view-settings" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- 班級人數與音效設定 -->
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              🔢 班級人數設定
+            </h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              預設採用純座號 <strong>1～25 號</strong>（不設定姓名）。調整人數（1～50 人）時，系統會<strong>自動保留既有座號的分數與紀錄</strong>。
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+                <span class="text-sm font-bold text-slate-700">班級人數：</span>
+                <input type="number" id="classSizeInput" min="1" max="50" value="25" class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-black text-teal-700 text-lg outline-none" />
+                <span class="text-sm font-bold text-slate-700">人</span>
+              </label>
+              <button onclick="saveClassSize()" class="tap-scale px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm rounded-xl shadow-sm">
+                💾 套用人數
+              </button>
+              <button onclick="resetDefault25()" class="tap-scale px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl">
+                重設為 25 人
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <h2 class="text-lg font-bold text-slate-800">🔊 音效回饋設定</h2>
+            <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer">
+              <div>
+                <div class="font-bold text-slate-800 text-sm">啟用點擊回饋音效</div>
+                <div class="text-xs text-slate-500">使用 Web Audio API 產生清脆音效（零外部音檔依賴）</div>
+              </div>
+              <input type="checkbox" id="settingSound" onchange="toggleSoundSetting()" class="w-5 h-5 accent-teal-600 cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 備份、還原與危險區域 -->
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <h2 class="text-lg font-bold text-slate-800">💾 資料備份與還原</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              所有紀錄皆自動儲存於瀏覽器 <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">localStorage</code>。建議定期匯出 JSON 備份檔，方便更換電腦或保存學期資料。
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportJSON()" class="tap-scale px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-sm flex items-center gap-1.5">
+                ⬇️ 匯出 JSON 備份檔
+              </button>
+              <label class="tap-scale px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                ⬆️ 匯入 JSON 還原檔
+                <input type="file" id="importJsonFile" accept=".json" onchange="importJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-rose-50 rounded-2xl border border-rose-200 p-5 space-y-3">
+            <h2 class="text-lg font-bold text-rose-700">⚠️ 危險區域：重置所有資料</h2>
+            <p class="text-sm text-rose-600">
+              此操作將會清空所有功課紀錄、課堂加減分歷史並將人數重設為 25 人，且無法復原！
+            </p>
+            <button onclick="openResetConfirmModal()" class="tap-scale px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl shadow-sm">
+              🗑️ 重置所有資料
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 頁尾 ==================== -->
+  <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200/60 mt-8">
+    班級功課與課堂表現加分系統 v2.0 • 純座號隱私設計 • 資料自動儲存於瀏覽器 • 支援 GitHub Pages
+  </footer>
+
+  <!-- Toast 輕提示框 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-5 py-2.5 rounded-full shadow-xl font-bold text-sm z-50 transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 whitespace-nowrap">
+    <span id="toastMsg">已儲存</span>
+  </div>
+
+  <!-- 二次確認自訂 Modal（取代原生 alert/confirm） -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+      <h3 id="modalTitle" class="text-lg font-black text-slate-800">請確認操作</h3>
+      <p id="modalDesc" class="text-sm text-slate-600 leading-relaxed">確定要執行嗎？</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl">取消</button>
+        <button id="modalConfirmBtn" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl">確定執行</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 常數與預設項目定義（v2.0 完整版）
+    // =========================================================================
+    const STORAGE_KEY = 'class_hw_points_system_v2_0';
+    const DEFAULT_CLASS_SIZE = 25;
+
+    // 功課項目（10 項）
+    const HW_ITEMS = [
+      '聯絡簿', '作文', '數習', '國習', '數練',
+      '國練', '數卷', '國卷', '讀書心得', '其他'
+    ];
+
+    // 課堂表現：＋ 加分項（共 13 項）
+    const PLUS_ITEMS = [
+      '發言', '小組合作', '排隊去科任教室', '自動關燈',
+      '自動關電扇', '自動關窗（鎖窗）', '桌面收拾', '椅子靠齊',
+      '拉開窗簾（放學時）', '認真打掃', '掃具放好', '自行化解衝突', '禮貌'
+    ];
+
+    // 課堂表現：－ 扣分項（共 17 項，含「比不雅手勢」）
+    const MINUS_ITEMS = [
+      '不專心', '講話', '吃東西', '姿勢不端正', '座位亂',
+      '桌面不收', '椅子未靠', '離開座位', '電扇沒關', '掃具亂放',
+      '破壞公物', '遲到', '肢體、言語', '文具用品沒帶', '帶玩具',
+      '解別人鞋帶', '比不雅手勢'
+    ];
+
+    // =========================================================================
+    // 2. 資料狀態與 localStorage 管理
+    // =========================================================================
+    let state = {
+      classSize: DEFAULT_CLASS_SIZE, // 班級人數（1 ~ 50）
+      homeworkRecords: {},           // { 'YYYY-MM-DD|項目名稱': { '座號': { status: 'done'|'great', points: 1|2 } } }
+      behaviorLogs: [],              // [{ id, date, time, seat, points, reason }]
+      settings: {
+        soundEnabled: true,
+        lastHwItem: '聯絡簿',
+        lastCustomHwName: ''
+      }
+    };
+
+    // 介面暫存狀態
+    let currentTab = 'homework';
+    let currentRecordSubTab = 'ranking';
+    let rankingSortBy = 'seat'; // 'seat' | 'total'
+    let historyScope = 'today'; // 'today' | 'all'
+    let selectedBehaviorSeats = new Set();
+    let quickPlusUnit = 1;
+    let quickMinusUnit = -1;
+    let confirmCallback = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            classSize: Number(parsed.classSize) >= 1 ? Math.min(50, Number(parsed.classSize)) : DEFAULT_CLASS_SIZE,
+            homeworkRecords: parsed.homeworkRecords || {},
+            behaviorLogs: Array.isArray(parsed.behaviorLogs) ? parsed.behaviorLogs : [],
+            settings: {
+              soundEnabled: parsed.settings?.soundEnabled ?? true,
+              lastHwItem: parsed.settings?.lastHwItem || '聯絡簿',
+              lastCustomHwName: parsed.settings?.lastCustomHwName || ''
+            }
+          };
+        } else {
+          saveData();
+        }
+      } catch (e) {
+        console.error('讀取 localStorage 失敗，使用預設狀態：', e);
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateHeaderStats();
+      } catch (e) {
+        showToast('⚠️ 儲存失敗，可能瀏覽器儲存空間已滿');
+      }
+    }
+
+    function getSeatList() {
+      const seats = [];
+      for (let i = 1; i <= state.classSize; i++) seats.push(i);
+      return seats;
+    }
+
+    function calculateSeatScore(seat) {
+      let hwScore = 0;
+      const seatKey = String(seat);
+
+      for (const hwKey in state.homeworkRecords) {
+        const rec = state.homeworkRecords[hwKey][seatKey];
+        if (rec && rec.points) hwScore += Number(rec.points);
+      }
+
+      let bhPlus = 0;
+      let bhMinus = 0;
+      for (const log of state.behaviorLogs) {
+        if (Number(log.seat) === seat) {
+          const p = Number(log.points);
+          if (p >= 0) bhPlus += p;
+          else bhMinus += p;
+        }
+      }
+
+      return {
+        hwScore,
+        bhPlus,
+        bhMinus,
+        total: hwScore + bhPlus + bhMinus
+      };
+    }
+
+    // =========================================================================
+    // 3. Web Audio API 音效與通用工具
+    // =========================================================================
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!state.settings.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        const freqs = {
+          done: 523.25,  // C5
+          great: 659.25, // E5
+          none: 329.63,  // E4
+          plus: 587.33,  // D5
+          minus: 261.63  // C4
+        };
+        osc.frequency.setValueAtTime(freqs[type] || 440, now);
+        osc.type = type === 'minus' ? 'triangle' : 'sine';
+
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch (e) {
+        // 忽略不支援 Web Audio 的環境錯誤
+      }
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getCurrentTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function showToast(msg, duration = 2200) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, duration);
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    function updateHeaderStats() {
+      const today = getTodayStr();
+      const hwToday = Object.keys(state.homeworkRecords).filter(k => k.startsWith(today + '|')).length;
+      const bhToday = state.behaviorLogs.filter(l => l.date === today).length;
+      document.getElementById('headerStats').textContent =
+        `座號 1～${state.classSize} 號 • 今日已登記 ${hwToday} 項功課 • ${bhToday} 筆課堂表現`;
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('⚠️ 複製失敗，請手動選取複製');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 4. 分頁切換控制
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['homework', 'behavior', 'records', 'settings'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          view.classList.remove('hidden');
+          btn.className = 'tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition-all bg-white text-teal-700 shadow-sm';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition-all bg-teal-700/40 text-white hover:bg-white/20';
+        }
+      });
+
+      if (tab === 'homework') renderHomeworkView();
+      if (tab === 'behavior') renderBehaviorView();
+      if (tab === 'records') renderRecordsView();
+      if (tab === 'settings') renderSettingsView();
+    }
+
+    // =========================================================================
+    // 5. 分頁一：交功課登記
+    // =========================================================================
+    function getActiveHwName() {
+      if (state.settings.lastHwItem === '其他') {
+        const custom = document.getElementById('hwCustomName').value.trim();
+        return custom ? `其他：${custom}` : '其他';
+      }
+      return state.settings.lastHwItem;
+    }
+
+    function getActiveHwKey() {
+      const date = document.getElementById('hwDate').value || getTodayStr();
+      return `${date}|${getActiveHwName()}`;
+    }
+
+    function renderHomeworkView() {
+      const container = document.getElementById('hwItemButtons');
+      container.innerHTML = '';
+
+      HW_ITEMS.forEach(item => {
+        const isActive = state.settings.lastHwItem === item;
+        const btn = document.createElement('button');
+        btn.textContent = item;
+        btn.className = isActive
+          ? 'tap-scale px-3.5 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white shadow-sm border border-teal-700'
+          : 'tap-scale px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200';
+        btn.onclick = () => {
+          state.settings.lastHwItem = item;
+          saveData();
+          renderHomeworkView();
+        };
+        container.appendChild(btn);
+      });
+
+      const customWrap = document.getElementById('hwCustomNameWrap');
+      if (state.settings.lastHwItem === '其他') customWrap.classList.remove('hidden');
+      else customWrap.classList.add('hidden');
+
+      renderHomeworkGridAndStats();
+    }
+
+    function onHwDateOrItemChange() {
+      renderHomeworkGridAndStats();
+    }
+
+    function onHwCustomNameInput() {
+      state.settings.lastCustomHwName = document.getElementById('hwCustomName').value;
+      saveData();
+      renderHomeworkGridAndStats();
+    }
+
+    function renderHomeworkGridAndStats() {
+      const key = getActiveHwKey();
+      const hwName = getActiveHwName();
+      const dateStr = document.getElementById('hwDate').value || getTodayStr();
+
+      document.getElementById('currentHwTitleBadge').textContent = `目前登記：${dateStr} ${hwName}`;
+      document.getElementById('statHwLabel').textContent = `(${dateStr}・${hwName})`;
+
+      const dayRecord = state.homeworkRecords[key] || {};
+      const grid = document.getElementById('hwStudentGrid');
+      grid.innerHTML = '';
+
+      let doneCount = 0;
+      let greatCount = 0;
+      const missingList = [];
+
+      getSeatList().forEach(seat => {
+        const rec = dayRecord[String(seat)] || { status: 'none', points: 0 };
+        const status = rec.status;
+
+        // 狀態樣式：未繳交(灰底) / 已繳交(綠底) / 優秀或訂正完成(藍底金邊)
+        let styleClass = 'bg-slate-100 border-slate-300 text-slate-600 hover:border-slate-400';
+        let badgeText = '未繳交 0';
+        let badgeClass = 'bg-slate-200 text-slate-600';
+        let icon = '○';
+
+        if (status === 'done') {
+          doneCount++;
+          styleClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 shadow-sm';
+          badgeText = '已繳交 +1';
+          badgeClass = 'bg-emerald-600 text-white';
+          icon = '✓';
+        } else if (status === 'great') {
+          greatCount++;
+          styleClass = 'bg-blue-50 border-amber-400 border-[3px] text-blue-900 shadow-md ring-1 ring-blue-300';
+          badgeText = '優秀/訂正 +2';
+          badgeClass = 'bg-blue-600 text-white';
+          icon = '★';
+        } else {
+          missingList.push(`${seat}號`);
+        }
+
+        const card = document.createElement('button');
+        card.className = `student-card tap-scale rounded-2xl border-2 p-3 flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer ${styleClass}`;
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between text-xs font-bold opacity-75">
+            <span>座號</span>
+            <span class="text-sm leading-none">${icon}</span>
+          </div>
+          <div class="text-3xl sm:text-4xl font-black leading-none my-0.5">${seat}</div>
+          <div class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${badgeClass}">${badgeText}</div>
+        `;
+        card.onclick = () => toggleSeatHomework(seat);
+        grid.appendChild(card);
+      });
+
+      document.getElementById('statDoneCount').textContent = doneCount;
+      document.getElementById('statGreatCount').textContent = greatCount;
+      document.getElementById('statMissingCount').textContent = missingList.length;
+      document.getElementById('statMissingList').textContent =
+        missingList.length > 0 ? missingList.join('、') : '🎉 太棒了！全班都繳交完畢！';
+    }
+
+    function toggleSeatHomework(seat) {
+      const key = getActiveHwKey();
+      if (!state.homeworkRecords[key]) state.homeworkRecords[key] = {};
+      const seatKey = String(seat);
+      const current = state.homeworkRecords[key][seatKey]?.status || 'none';
+
+      if (current === 'none') {
+        state.homeworkRecords[key][seatKey] = { status: 'done', points: 1 };
+        playTone('done');
+      } else if (current === 'done') {
+        state.homeworkRecords[key][seatKey] = { status: 'great', points: 2 };
+        playTone('great');
+      } else {
+        delete state.homeworkRecords[key][seatKey];
+        if (Object.keys(state.homeworkRecords[key]).length === 0) {
+          delete state.homeworkRecords[key];
+        }
+        playTone('none');
+      }
+
+      saveData();
+      renderHomeworkGridAndStats();
+    }
+
+    function setAllHomeworkStatus(targetStatus) {
+      const key = getActiveHwKey();
+      const hwName = getActiveHwName();
+
+      if (targetStatus === 'done') {
+        state.homeworkRecords[key] = {};
+        getSeatList().forEach(seat => {
+          state.homeworkRecords[key][String(seat)] = { status: 'done', points: 1 };
+        });
+        playTone('done');
+        saveData();
+        renderHomeworkGridAndStats();
+        showToast(`✅ 已將全班設為「${hwName}」已繳交 (+1)`);
+      } else {
+        openConfirmModal('一鍵重置未交', `確定要清空「${hwName}」當日的繳交紀錄，全部重置為未繳交嗎？`, () => {
+          delete state.homeworkRecords[key];
+          playTone('none');
+          saveData();
+          renderHomeworkGridAndStats();
+          showToast('🔄 已重置為全部未繳交');
+        });
+      }
+    }
+
+    function copyMissingList() {
+      const key = getActiveHwKey();
+      const hwName = getActiveHwName();
+      const dateStr = document.getElementById('hwDate').value || getTodayStr();
+      const dayRecord = state.homeworkRecords[key] || {};
+
+      const missing = getSeatList()
+        .filter(seat => !dayRecord[String(seat)])
+        .map(seat => `${seat}號`);
+
+      if (missing.length === 0) {
+        copyTextToClipboard(`【${dateStr} ${hwName}】\n🎉 全班皆已繳交完畢！`, '📋 已複製全班交齊通知！');
+      } else {
+        const text = `【${dateStr} ${hwName} 未繳交名單】\n座號：${missing.join('、')}（共 ${missing.length} 人）`;
+        copyTextToClipboard(text, '📋 已複製未交名單（僅座號）！');
+      }
+    }
+
+    // =========================================================================
+    // 6. 分頁二：課堂表現（v2.0 完整項目）
+    // =========================================================================
+    function setQuickPointUnit(type, val) {
+      if (type === 'plus') {
+        quickPlusUnit = val;
+        [1, 2, 3].forEach(n => {
+          const btn = document.getElementById(`plusUnit-${n}`);
+          btn.className = n === val
+            ? 'px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-600 text-white'
+            : 'px-2.5 py-1 rounded-lg text-xs font-black text-emerald-700 hover:bg-emerald-100';
+        });
+        document.getElementById('customPlusLabel').textContent = val;
+      } else {
+        quickMinusUnit = val;
+        [-1, -2, -3].forEach(n => {
+          const btn = document.getElementById(`minusUnit-${n}`);
+          btn.className = n === val
+            ? 'px-2.5 py-1 rounded-lg text-xs font-black bg-rose-600 text-white'
+            : 'px-2.5 py-1 rounded-lg text-xs font-black text-rose-700 hover:bg-rose-100';
+        });
+        document.getElementById('customMinusLabel').textContent = val;
+      }
+      renderBehaviorTagButtons();
+    }
+
+    function renderBehaviorTagButtons() {
+      const plusWrap = document.getElementById('plusTagContainer');
+      plusWrap.innerHTML = '';
+      PLUS_ITEMS.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'tap-scale px-3.5 py-2 bg-white hover:bg-emerald-600 hover:text-white text-emerald-800 border border-emerald-300 rounded-xl text-sm font-bold shadow-sm transition-colors';
+        btn.textContent = `${item} +${quickPlusUnit}`;
+        btn.onclick = () => applyBehaviorPoints(quickPlusUnit, item);
+        plusWrap.appendChild(btn);
+      });
+
+      const minusWrap = document.getElementById('minusTagContainer');
+      minusWrap.innerHTML = '';
+      MINUS_ITEMS.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'tap-scale px-3.5 py-2 bg-white hover:bg-rose-600 hover:text-white text-rose-800 border border-rose-300 rounded-xl text-sm font-bold shadow-sm transition-colors';
+        btn.textContent = `${item} ${quickMinusUnit}`;
+        btn.onclick = () => applyBehaviorPoints(quickMinusUnit, item);
+        minusWrap.appendChild(btn);
+      });
+    }
+
+    function renderBehaviorView() {
+      renderBehaviorTagButtons();
+      const grid = document.getElementById('bhStudentGrid');
+      grid.innerHTML = '';
+
+      getSeatList().forEach(seat => {
+        const isSelected = selectedBehaviorSeats.has(seat);
+        const { total } = calculateSeatScore(seat);
+
+        const card = document.createElement('button');
+        card.className = isSelected
+          ? 'student-card tap-scale rounded-2xl border-2 border-teal-500 bg-teal-50 text-teal-900 p-3 flex flex-col items-center justify-center gap-1 shadow-md ring-2 ring-teal-300'
+          : 'student-card tap-scale rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:border-teal-300 p-3 flex flex-col items-center justify-center gap-1';
+
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between text-xs font-bold opacity-70">
+            <span>座號</span>
+            <span>${isSelected ? '☑️' : '⬜'}</span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-black leading-none my-0.5">${seat}</div>
+          <div class="text-xs font-bold px-2.5 py-0.5 rounded-full ${total >= 0 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700'}">
+            總分 ${total}
+          </div>
+        `;
+        card.onclick = () => {
+          if (selectedBehaviorSeats.has(seat)) selectedBehaviorSeats.delete(seat);
+          else selectedBehaviorSeats.add(seat);
+          renderBehaviorView();
+        };
+        grid.appendChild(card);
+      });
+
+      document.getElementById('bhSelectedCount').textContent = `${selectedBehaviorSeats.size} 人`;
+    }
+
+    function selectAllBehavior(selectAll) {
+      if (selectAll) getSeatList().forEach(s => selectedBehaviorSeats.add(s));
+      else selectedBehaviorSeats.clear();
+      renderBehaviorView();
+    }
+
+    function applyBehaviorPoints(points, presetReason) {
+      if (selectedBehaviorSeats.size === 0) {
+        showToast('⚠️ 請先點選至少一個座號');
+        return;
+      }
+      const reason = presetReason || document.getElementById('bhReason').value.trim() || (points > 0 ? '表現優良' : '需要改進');
+      const today = getTodayStr();
+      const time = getCurrentTimeStr();
+
+      selectedBehaviorSeats.forEach(seat => {
+        state.behaviorLogs.unshift({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          date: today,
+          time: time,
+          seat: seat,
+          points: points,
+          reason: reason
+        });
+      });
+
+      playTone(points > 0 ? 'plus' : 'minus');
+      showToast(`已為 ${selectedBehaviorSeats.size} 位學生 ${points > 0 ? '+' + points : points} 分（${reason}）`);
+      selectedBehaviorSeats.clear();
+      if (!presetReason) document.getElementById('bhReason').value = '';
+      saveData();
+      renderBehaviorView();
+    }
+
+    // =========================================================================
+    // 7. 分頁三：積分總表與歷史紀錄
+    // =========================================================================
+    function switchRecordSubTab(subTab) {
+      currentRecordSubTab = subTab;
+      ['ranking', 'history'].forEach(t => {
+        const btn = document.getElementById(`subtab-${t}`);
+        btn.className = t === subTab
+          ? 'px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white'
+          : 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      renderRecordsView();
+    }
+
+    function setRankingSort(sortBy) {
+      rankingSortBy = sortBy;
+      document.getElementById('sortBtn-seat').className = sortBy === 'seat'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+      document.getElementById('sortBtn-total').className = sortBy === 'total'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+      renderRankingTable();
+    }
+
+    function setHistoryScope(scope) {
+      historyScope = scope;
+      document.getElementById('histScope-today').className = scope === 'today'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+      document.getElementById('histScope-all').className = scope === 'all'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+      renderHistoryTable();
+    }
+
+    function renderRecordsView() {
+      const rankWrap = document.getElementById('record-ranking');
+      const histWrap = document.getElementById('record-history');
+
+      if (currentRecordSubTab === 'ranking') {
+        rankWrap.classList.remove('hidden');
+        histWrap.classList.add('hidden');
+        renderRankingTable();
+      } else {
+        rankWrap.classList.add('hidden');
+        histWrap.classList.remove('hidden');
+        renderHistoryTable();
+      }
+    }
+
+    function renderRankingTable() {
+      const tbody = document.getElementById('rankingTableBody');
+      tbody.innerHTML = '';
+
+      const rows = getSeatList().map(seat => ({ seat, ...calculateSeatScore(seat) }));
+
+      if (rankingSortBy === 'total') {
+        rows.sort((a, b) => b.total - a.total || a.seat - b.seat);
+      } else {
+        rows.sort((a, b) => a.seat - b.seat);
+      }
+
+      rows.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition-colors';
+        tr.innerHTML = `
+          <td class="py-3 px-4 text-center font-black text-slate-800">${row.seat} 號</td>
+          <td class="py-3 px-4 text-center font-bold text-teal-600">${row.hwScore}</td>
+          <td class="py-3 px-4 text-center font-bold text-emerald-600">${row.bhPlus > 0 ? '+' + row.bhPlus : 0}</td>
+          <td class="py-3 px-4 text-center font-bold text-rose-600">${row.bhMinus}</td>
+          <td class="py-3 px-4 text-center font-black text-lg ${row.total >= 0 ? 'text-amber-600' : 'text-rose-600'}">${row.total}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderHistoryTable() {
+      const today = getTodayStr();
+      const items = [];
+
+      // 收集課堂表現紀錄
+      state.behaviorLogs.forEach(log => {
+        if (historyScope === 'today' && log.date !== today) return;
+        items.push({
+          type: 'behavior',
+          sortKey: `${log.date} ${log.time}`,
+          dateLabel: `${log.date} ${log.time}`,
+          seat: log.seat,
+          category: '課堂表現',
+          reason: log.reason,
+          points: log.points,
+          deleteAction: () => deleteBehaviorLog(log.id)
+        });
+      });
+
+      // 收集功課繳交紀錄
+      for (const hwKey in state.homeworkRecords) {
+        const [date, hwName] = hwKey.split('|');
+        if (historyScope === 'today' && date !== today) continue;
+        const recs = state.homeworkRecords[hwKey];
+        for (const seatKey in recs) {
+          const rec = recs[seatKey];
+          items.push({
+            type: 'homework',
+            sortKey: `${date} 00:00`,
+            dateLabel: date,
+            seat: Number(seatKey),
+            category: '功課繳交',
+            reason: `${hwName}（${rec.status === 'great' ? '優秀/訂正完成' : '已繳交'}）`,
+            points: rec.points,
+            deleteAction: () => deleteHomeworkRecord(hwKey, seatKey)
+          });
+        }
+      }
+
+      items.sort((a, b) => b.sortKey.localeCompare(a.sortKey) || a.seat - b.seat);
+
+      document.getElementById('historyCount').textContent = `共 ${items.length} 筆`;
+      const tbody = document.getElementById('historyTableBody');
+      tbody.innerHTML = '';
+
+      if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400 font-bold">目前尚無符合條件的紀錄</td></tr>';
+        return;
+      }
+
+      items.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        const ptsBadge = item.points > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-black">+${item.points}</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-black">${item.points}</span>`;
+
+        const delBtn = document.createElement('button');
+        delBtn.textContent = '刪除';
+        delBtn.className = 'px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-lg border border-rose-200';
+        delBtn.onclick = item.deleteAction;
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 text-xs text-slate-500 whitespace-nowrap">${item.dateLabel}</td>
+          <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.seat} 號</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">
+            <span class="text-xs font-bold px-2 py-0.5 rounded ${item.type === 'homework' ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-700'}">
+              ${item.category}
+            </span>
+          </td>
+          <td class="py-2.5 px-4 text-slate-700">${item.reason}</td>
+          <td class="py-2.5 px-4 text-center">${ptsBadge}</td>
+          <td class="py-2.5 px-4 text-center del-cell"></td>
+        `;
+        tr.querySelector('.del-cell').appendChild(delBtn);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function deleteBehaviorLog(logId) {
+      openConfirmModal('刪除紀錄', '確定要刪除這筆課堂表現紀錄嗎？總分會自動重新計算。', () => {
+        state.behaviorLogs = state.behaviorLogs.filter(l => l.id !== logId);
+        saveData();
+        renderHistoryTable();
+        showToast('🗑️ 已刪除紀錄並更新總分');
+      });
+    }
+
+    function deleteHomeworkRecord(hwKey, seatKey) {
+      openConfirmModal('刪除紀錄', '確定要刪除這筆功課繳交紀錄嗎？總分會自動重新計算。', () => {
+        if (state.homeworkRecords[hwKey]) {
+          delete state.homeworkRecords[hwKey][seatKey];
+          if (Object.keys(state.homeworkRecords[hwKey]).length === 0) {
+            delete state.homeworkRecords[hwKey];
+          }
+        }
+        saveData();
+        renderHistoryTable();
+        showToast('🗑️ 已刪除紀錄並更新總分');
+      });
+    }
+
+    // =========================================================================
+    // 8. 匯出 CSV、JSON 備份還原與設定功能
+    // =========================================================================
+    function exportCSV() {
+      const lines = [['座號', '功課分', '表現加分', '表現扣分', '總分'].join(',')];
+      getSeatList().forEach(seat => {
+        const { hwScore, bhPlus, bhMinus, total } = calculateSeatScore(seat);
+        lines.push([`${seat}號`, hwScore, bhPlus, bhMinus, total].join(','));
+      });
+      // 加入 UTF-8 BOM (\uFEFF) 避免 Excel 開啟亂碼
+      const csvContent = '\uFEFF' + lines.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `班級積分總表_v2_${getTodayStr()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📊 已匯出 Excel 相容 CSV 檔案！');
+    }
+
+    function renderSettingsView() {
+      document.getElementById('classSizeInput').value = state.classSize;
+      document.getElementById('settingSound').checked = state.settings.soundEnabled;
+    }
+
+    function saveClassSize() {
+      const count = parseInt(document.getElementById('classSizeInput').value, 10);
+      if (isNaN(count) || count < 1 || count > 50) {
+        showToast('⚠️ 請輸入 1～50 之間的有效人數');
+        return;
+      }
+      state.classSize = count;
+      selectedBehaviorSeats.clear();
+      saveData();
+      showToast(`✅ 已更新班級人數為 1～${count} 號（保留既有分數）！`);
+    }
+
+    function resetDefault25() {
+      openConfirmModal('重設人數', '確定要將班級人數重設為預設的 25 人（1～25 號）嗎？（既有座號分數會保留）', () => {
+        state.classSize = DEFAULT_CLASS_SIZE;
+        selectedBehaviorSeats.clear();
+        saveData();
+        renderSettingsView();
+        showToast('已重設為 1～25 號');
+      });
+    }
+
+    function toggleSoundSetting() {
+      state.settings.soundEnabled = document.getElementById('settingSound').checked;
+      saveData();
+      if (state.settings.soundEnabled) playTone('done');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `班級功課加分系統_v2備份_${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('⬇️ 已下載 JSON 備份檔！');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = {
+            classSize: Number(parsed.classSize) >= 1 ? Math.min(50, Number(parsed.classSize)) : DEFAULT_CLASS_SIZE,
+            homeworkRecords: parsed.homeworkRecords || {},
+            behaviorLogs: Array.isArray(parsed.behaviorLogs) ? parsed.behaviorLogs : [],
+            settings: { ...state.settings, ...(parsed.settings || {}) }
+          };
+          saveData();
+          renderSettingsView();
+          showToast('⬆️ 資料還原成功！');
+        } catch (err) {
+          showToast('⚠️ 還原失敗：請確認上傳正確的 JSON 備份檔');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openResetConfirmModal() {
+      openConfirmModal(
+        '重置所有資料',
+        '確定要清除所有功課繳交紀錄、課堂表現歷史並將人數重設為 25 人嗎？此操作無法復原！',
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = {
+            classSize: DEFAULT_CLASS_SIZE,
+            homeworkRecords: {},
+            behaviorLogs: [],
+            settings: {
+              soundEnabled: true,
+              lastHwItem: '聯絡簿',
+              lastCustomHwName: ''
+            }
+          };
+          selectedBehaviorSeats.clear();
+          saveData();
+          initUI();
+          showToast('🗑️ 系統已完全重置');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 9. 初始化
+    // =========================================================================
+    function initUI() {
+      document.getElementById('hwDate').value = getTodayStr();
+      document.getElementById('hwCustomName').value = state.settings.lastCustomHwName || '';
+      updateHeaderStats();
+      switchTab('homework');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      initUI();
+    });
+  </script>
+</body>
+</html>
