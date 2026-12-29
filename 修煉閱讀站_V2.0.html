@@ -1,0 +1,425 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>「修煉」閱讀站 V2.0</title>
+<style>
+:root{--ink:#173b35;--green:#236650;--paper:#f7f5ee;--line:#ccdcd3;--mint:#e8f2e7;--gold:#f4e0b5;--white:#fff}*{box-sizing:border-box}body{margin:0;font:17px/1.5 system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;background:var(--paper);color:var(--ink)}header{background:#17483d;color:#fff;padding:22px max(18px,calc((100% - 1130px)/2)) 18px}header h1{font-size:clamp(27px,5vw,42px);line-height:1.2;margin:8px 0}header p{color:#dceae1;margin:4px 0}nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;min-height:44px;padding:9px 16px;background:var(--green);color:white;cursor:pointer;font-weight:650}button.secondary{color:var(--ink);background:#e4eee7}button.danger{background:#a44840}nav button{background:#35695a}nav button[aria-current=page]{background:var(--gold);color:var(--ink)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #dc9c4e;outline-offset:2px}main{max-width:1130px;margin:auto;padding:22px 16px 60px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 16px;box-shadow:0 3px 14px #123d2910}h2,h3,h4{line-height:1.3;margin:0 0 10px}h2{font-size:25px}h3{font-size:20px}p{margin:8px 0}.muted{color:#586e64;font-size:14px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:125px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}label,.label{font-weight:650}input:not([type=checkbox]):not([type=file]),textarea,select{display:block;width:100%;color:var(--ink);background:#fff;border:1px solid #aac2b6;border-radius:8px;padding:10px;margin-top:5px}textarea{min-height:92px;resize:vertical}input[type=checkbox]{width:19px;height:19px;accent-color:var(--green);flex:none}.hint{background:#edf5ec;padding:12px;border-radius:10px;margin:10px 0}.notice{background:#fff3d7;padding:12px;border-radius:10px}.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.category{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:140px;border:1px solid var(--line);background:#e4f0e6;color:var(--ink);padding:18px}.category:nth-child(2){background:#e2edf7}.category:nth-child(3){background:#f6ead2}.category:nth-child(4){background:#eee7f5}.category.active{outline:3px solid #236650;outline-offset:-3px}.category strong{font-size:22px}.category span{font-size:14px;margin-top:5px}.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}.tool{border:1px solid var(--line);background:#f8fbf7;color:var(--ink);display:block;text-align:left;padding:13px;min-height:80px}.tool strong{display:block;font-size:18px}.tool span{display:block;font-size:13px;font-weight:400}.diagram{display:grid;gap:10px;margin-top:10px;align-items:stretch}.diagram .field{background:#f5f8f4;border:1px solid var(--line);border-radius:11px;padding:10px;min-width:0;overflow-wrap:anywhere}.diagram .field label{display:block;font-size:15px}.diagram .field textarea{font-size:16px;min-height:85px}.diagram.nine{grid-template-columns:repeat(3,minmax(0,1fr))}.center{display:flex;align-items:center;justify-content:center;padding:14px;background:#e8efca;border:1px solid #c3d19e;border-radius:11px;font-size:20px;font-weight:750;text-align:center;overflow-wrap:anywhere}.diagram.radial{grid-template-columns:repeat(3,minmax(0,1fr));position:relative}.diagram.radial .center{grid-column:2;grid-row:2}.diagram.cornell{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.diagram.cornell .field{border-radius:0;border:0;border-bottom:1px solid var(--line);background:#fff}.diagram.cornell .field:nth-child(odd){background:#e9f1e7;border-right:1px solid var(--line)}.diagram.cornell .field:last-child{grid-column:1/-1;background:#fff}.colhead{padding:10px;background:#17483d;color:white;font-weight:700}.diagram.sequence{grid-template-columns:1fr}.diagram.sequence .field{display:grid;grid-template-columns:155px 1fr;gap:8px;align-items:start;border-left:6px solid #709d84}.diagram.sequence textarea{min-height:65px}.mini-actions{display:flex;gap:5px;flex-wrap:wrap}.mini-actions button{min-height:35px;padding:4px 8px;font-size:13px}.diagram.five,.diagram.three,.diagram.venn,.diagram.six,.diagram.mount,.diagram.fish,.diagram.concept{grid-template-columns:repeat(3,minmax(0,1fr))}.diagram.venn .field:nth-child(1),.diagram.venn .field:nth-child(2){grid-column:span 1}.diagram.venn .field:nth-child(3){grid-column:1}.diagram.venn .field:nth-child(4){background:#e8eddb}.diagram.concept .field:first-child,.diagram.concept .field:last-child{grid-column:1/-1;background:#e7f1e5}.diagram.fish .field:last-child{grid-column:2/-1;background:#e6f0db}.diagram.mount .field:nth-child(3){background:#f8e7c5}.diagram.compare,.diagram.four,.diagram.comic,.diagram.free{grid-template-columns:repeat(2,minmax(0,1fr))}.diagram.compare .field:last-child:nth-child(odd){grid-column:1/-1;background:#e6f0db}.diagram.comic .field{min-height:150px}.diagram.comic .field textarea{min-height:115px}.diagram.free .field:last-child{grid-column:1/-1}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.check{display:flex;gap:9px;align-items:start;font-weight:400}.bars{display:grid;gap:6px}.meter{height:10px;border-radius:8px;background:#e2eae2;overflow:hidden}.meter div{height:100%;background:var(--green)}.gridpaper{display:grid;grid-template-columns:repeat(20,1fr);border-left:1px solid #9eafa5;border-top:1px solid #9eafa5;max-width:800px;margin-top:10px}.gridpaper span{aspect-ratio:1;border-right:1px solid #9eafa5;border-bottom:1px solid #9eafa5;display:grid;place-items:center;overflow:hidden;font-size:clamp(10px,2.1vw,19px)}canvas{display:block;background:#fff;border:1px solid #adc2b7;border-radius:8px;width:100%;height:auto;touch-action:none}.record{background:#f0f5f0;color:var(--ink);display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}.rubric{display:grid;grid-template-columns:1fr 90px;align-items:center;gap:8px}.score{font-size:30px;color:var(--green);font-weight:800}.review-text{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:#f4f7f3;border-radius:8px}.count{font-size:24px;font-weight:800}.warn{color:#92501d}.ok{color:#187344}#printArea{display:none}[hidden]{display:none!important}@media(max-width:650px){.categories{grid-template-columns:repeat(2,1fr)}.category{min-height:112px}.card{padding:14px}.row>*{min-width:110px}.diagram .field{padding:6px}.diagram.nine,.diagram.radial,.diagram.six,.diagram.venn,.diagram.five,.diagram.mount,.diagram.fish,.diagram.concept{gap:5px}.diagram .field textarea{padding:6px;font-size:15px}.diagram.sequence .field{grid-template-columns:1fr}.diagram.cornell .field{padding:7px}.checks{grid-template-columns:1fr}.center{padding:7px;font-size:16px}}
+@media print{@page{size:A4;margin:10mm}body{background:#fff;color:#000;font-size:11pt}header,main{display:none!important}#printArea{display:block!important}#printArea h1{font-size:18pt;margin:0}#printArea h2{font-size:13pt;margin:7px 0}#printArea .diagram{gap:3px}#printArea .diagram .field{border:1px solid #777;background:none;padding:4px;min-height:22mm}#printArea .diagram.sequence{grid-template-columns:repeat(2,1fr)}#printArea .diagram.sequence .field{display:block}#printArea .diagram.cornell .field{min-height:13mm}#printArea .diagram.compare .field{min-height:12mm}#printArea .diagram .center{border:1px solid #777;background:none}#printArea .diagram .printtext{white-space:pre-wrap;overflow-wrap:anywhere;min-height:9mm}#printArea .colhead{background:none;color:#000;border:1px solid #777}#printArea .gridpaper{grid-template-columns:repeat(20,7.5mm);width:150mm;margin:0 auto}#printArea .gridpaper span{width:7.5mm;height:7.5mm;font-size:11pt}#printArea img{max-width:100%;max-height:40mm}#printArea .printblank{height:14mm}}
+.visual{margin:12px auto;max-width:700px;border:1px solid var(--line);border-radius:12px;background:#fcfdf9;padding:5px}.visual svg{width:100%;height:auto;display:block}.visual text{font-family:system-ui,sans-serif;fill:#173b35}.visual .edge{stroke:#789e8a;stroke-width:2.5;fill:none}.visual .node{fill:#e5f0e7;stroke:#a9c5af;stroke-width:1.5}.visual .mainnode{fill:#f6e6ba;stroke:#c8a357;stroke-width:1.5}</style></head><body>
+<header><div>Fang EduLab · 606</div><h1>「修煉」閱讀站 <small style="font-size:.55em">V2.0</small></h1><p>閱讀理解、筆記整理、心得反思</p><nav><button data-page="home" aria-current="page">閱讀主頁</button><button data-page="work">我的閱讀筆記</button><button data-page="teacher">教師評閱</button><button data-page="print">紙本學習單</button></nav></header>
+<main>
+<section id="home"><div class="card"><h2>開始閱讀</h2><div class="row"><label>座號<select id="seat"><option value="">請選座號</option></select></label><label>書名<input id="book" value="修煉" maxlength="80"></label><label>心得目標<select id="level"><option value="standard">標準 90～110字</option><option value="basic">基礎 30～50字</option><option value="advanced">進階 130～170字</option></select></label></div><p class="muted">選擇座號與書名後，再選擇筆記工具。換書或座號時，請先儲存目前作品。</p></div>
+<div class="card"><h2>小說類型辨識</h2><p>依內容勾選特徵（可複選）；依主要情節判斷，不必勉強只選一類。</p><div id="typeChecks" class="checks"></div><div id="typeResults" class="hint"></div><div class="row"><label>我的主要判斷<select id="genre"><option value="">未選／其他文類</option></select></label><label>次要特色（可自訂）<input id="genre2" placeholder="例如：冒險小說"></label></div><label for="evidence">判斷依據與文本證據（可註明頁碼）</label><textarea id="evidence" placeholder="我認為這是……，因為書中……"></textarea><div id="recommend" class="hint"></div><button id="updateGenre" class="secondary">將上述判斷更新至目前筆記</button></div>
+<div class="card"><h2>選擇閱讀筆記工具</h2><div id="categories" class="categories"></div><div id="toolList" style="margin-top:18px"></div></div><div class="card"><h2>這台裝置的作品</h2><div id="ownRecords"></div><p class="muted">這不是登入系統；共用裝置請避免他人查看作品。跨裝置請使用 JSON 私下傳送。</p></div></section>
+<section id="work" hidden><div class="card"><div class="row"><div><h2 id="workTitle"></h2><div id="workIdentity" class="muted"></div></div><div style="text-align:right"><button id="backHome" class="secondary">切換工具／書籍</button></div></div><div id="workDesc" class="hint"></div><details><summary>參考示範</summary><p id="example"></p></details><div id="storyChoice" hidden><label>《修煉》印象最深的橋段<select id="scene"><option value="">自行選擇或記錄</option><option>艾美發現劉伯伯一家是動物精，開始學修煉</option><option>考場決戰中，艾美與劉家人聯手對抗狗精</option><option>趙禔為了搶「影木果」不擇手段</option><option>其他橋段</option></select></label><p class="muted">以上選項沿用教師提供內容，以閱讀版本為準。</p></div><div id="visualDiagram" class="visual" hidden></div><div id="diagram" class="diagram"></div><div class="actions"><button id="addNode" hidden class="secondary">＋ 新增節點</button><button id="toggleNotes" hidden class="secondary">遮住／顯示右欄</button></div></div>
+<div class="card"><h2>圖像筆記（選用）</h2><p class="muted">每種工具都可使用手指、觸控筆或滑鼠繪圖；可上傳一張自己的圖。四格漫畫模式提供分鏡格線。</p><canvas id="drawing" width="800" height="360" aria-label="圖像筆記畫布"></canvas><div class="actions"><button id="clearDraw" class="secondary">清除畫布</button><button id="imageBtn" class="secondary">匯入圖片至畫布</button><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div>
+<div class="card"><h2>整理閱讀心得</h2><div id="writingHint" class="hint"></div><div class="actions"><button id="bringNotes" class="secondary">將筆記帶入構思區</button></div><label>我的心得構思<textarea id="outline" placeholder="選出情節、感受、生活連結；可先列關鍵詞"></textarea></label><label>我的完整閱讀心得<textarea id="essay" rows="6" placeholder="用自己的話將故事、想法與生活連起來。"></textarea></label><div class="row"><div><span id="count" class="count">0</span> 字 <span class="muted">（含標點、不計空白）</span></div><div id="goal"></div></div><div class="meter"><div id="progress"></div></div><div id="paperPreview" class="gridpaper"></div><p id="overflow" class="muted"></p></div>
+<div class="card"><h2>自我檢核</h2><div id="checks" class="checks"></div><p id="checkCount" class="muted"></p><div class="actions"><button id="save">儲存草稿</button><button id="submit">完成作品</button><button id="exportOne" class="secondary">匯出個人 JSON</button><button id="printOwn" class="secondary">列印作品</button></div><p id="status" class="notice" role="status"></p></div></section>
+<section id="teacher" hidden><div class="card"><h2>教師評閱管理</h2><p class="notice">此為本機工具，教師／學生切換不等於權限驗證。學生跨裝置須匯出個人 JSON，透過私密管道交給老師。</p><div class="row"><label>搜尋<input id="search" placeholder="座號、書名、工具"></label><label>狀態<select id="filter"><option value="all">全部</option><option value="submitted">待評閱</option><option value="graded">已評閱</option><option value="draft">草稿</option></select></label></div><div class="actions"><button id="importBtn">匯入作品／JSON備份</button><input id="importFile" hidden type="file" accept=".json,application/json" multiple><button id="exportAll" class="secondary">全部作品 JSON</button><button id="csv" class="secondary">評閱 CSV</button></div><p id="teacherStatus" role="status"></p><div id="stats" class="hint"></div><div id="records"></div></div><div class="card" id="review" hidden><h2 id="reviewTitle"></h2><div id="reviewBody" class="review-text"></div><img id="reviewImage" hidden alt="學生繪圖" style="max-width:100%"><h3 style="margin-top:15px">100分評閱規準</h3><div class="rubric" id="rubric"></div><p>合計：<span id="total" class="score">0</span> /100</p><label>教師回饋<textarea id="comment"></textarea></label><div class="actions"><button id="grade">儲存評閱</button><button id="printGrade" class="secondary">列印評閱</button><button id="deleteRecord" class="danger">刪除此筆</button></div></div></section>
+<section id="print" hidden><div class="card"><h2>可列印空白學習單</h2><div class="row"><label>書名<input id="printBook" value="修煉"></label><label>閱讀工具<select id="printTool"></select></label><label>心得難度<select id="printLevel"><option value="standard">標準100字</option><option value="basic">基礎30～50字</option><option value="advanced">進階150字</option></select></label></div><p class="muted">選 A4 直向，關閉頁首頁尾。內容較多或進階版可能跨頁。另附21種可編輯Word模板。</p><button id="printBlank">列印空白學習單</button></div></section>
+</main><div id="printArea"></div>
+<script>
+'use strict';
+const strategies=[
+  {
+    "id": "nine",
+    "name": "九宮格法",
+    "group": "九宮格法",
+    "layout": "nine",
+    "desc": "先填八個思考面向，再挑重點寫心得。",
+    "fields": [
+      "主要人物",
+      "故事情節",
+      "印象深刻的橋段",
+      "個人感受",
+      "人物評價",
+      "生活連結",
+      "閱讀收穫",
+      "未來行動"
+    ],
+    "example": "示範：勇氣、一起克服困難、遇到難題不放棄。"
+  },
+  {
+    "id": "mind",
+    "name": "心智圖法",
+    "group": "心智圖法",
+    "layout": "radial",
+    "desc": "將書名放中心，向外延伸關鍵概念。",
+    "fields": [
+      "主要人物",
+      "事件與情節",
+      "世界設定",
+      "人物選擇",
+      "主題與啟發",
+      "生活連結"
+    ],
+    "example": "示範：中心《修煉》，分支：艾美、動物精、學習修煉、勇氣。"
+  },
+  {
+    "id": "cornell",
+    "name": "康乃爾法",
+    "group": "康乃爾法",
+    "layout": "cornell",
+    "desc": "先寫右欄，提煉左欄關鍵詞，遮住右欄回想，再寫摘要。",
+    "fields": [
+      "情節提示詞",
+      "情節筆記",
+      "感受提示詞",
+      "感受筆記",
+      "生活提示詞",
+      "生活筆記",
+      "摘要"
+    ],
+    "example": "示範：勇氣 → 艾美勇敢面對挑戰；生活 → 我願意請教同學。"
+  },
+  {
+    "id": "timeline",
+    "name": "時間軸紀錄法",
+    "group": "順序整理",
+    "layout": "sequence",
+    "desc": "依時間先後整理事件，可新增、刪除及移動節點。",
+    "fields": [
+      "最初事件（時間、人物、地點）",
+      "接著發生的事",
+      "第三件事",
+      "轉折",
+      "最後結果"
+    ],
+    "example": "示範：發現異常 → 開始修煉 → 面對挑戰（以實際閱讀為準）。"
+  },
+  {
+    "id": "flow",
+    "name": "故事流程圖",
+    "group": "順序整理",
+    "layout": "sequence",
+    "desc": "抓出起因、發展、高潮、結果，思考前後關係。",
+    "fields": [
+      "起因",
+      "發展",
+      "高潮",
+      "結果"
+    ],
+    "example": "示範：發現動物精 → 學習修煉；後續發展請依閱讀補充。"
+  },
+  {
+    "id": "observe",
+    "name": "放射式觀察圖",
+    "group": "重點觀察",
+    "layout": "radial",
+    "desc": "以人物或場景為中心，從不同面向觀察。",
+    "fields": [
+      "外在特色",
+      "內在特色",
+      "具體行為",
+      "我的發現"
+    ],
+    "example": "示範：觀察艾美的選擇、行動及給人的感受。"
+  },
+  {
+    "id": "senses",
+    "name": "五感閱讀筆記",
+    "group": "重點觀察",
+    "layout": "five",
+    "desc": "尋找描寫，辨識視覺、聽覺、嗅覺、味覺與觸覺；沒有的可留白。",
+    "fields": [
+      "視覺（看見）",
+      "聽覺（聽見）",
+      "嗅覺（聞到）",
+      "味覺（嚐到）",
+      "觸覺（感覺）"
+    ],
+    "example": "示範：從自己讀到的場景找一處描寫，標出頁碼；不要猜測原文。"
+  },
+  {
+    "id": "compare",
+    "name": "比較表格法",
+    "group": "比較分析",
+    "layout": "compare",
+    "desc": "設定兩個比較對象，依同樣項目逐一比較。",
+    "fields": [
+      "對象A",
+      "對象B",
+      "個性｜A",
+      "個性｜B",
+      "能力｜A",
+      "能力｜B",
+      "行為｜A",
+      "行為｜B",
+      "選擇｜A",
+      "選擇｜B",
+      "結果｜A",
+      "結果｜B"
+    ],
+    "example": "示範：比較兩個人物面對困難時的行為與選擇。"
+  },
+  {
+    "id": "venn",
+    "name": "文氏圖比較法",
+    "group": "比較分析",
+    "layout": "venn",
+    "desc": "左方記A獨有、中央記共同點、右方記B獨有。",
+    "fields": [
+      "對象A",
+      "對象B",
+      "A的不同處",
+      "共同點",
+      "B的不同處"
+    ],
+    "example": "示範：兩位角色的不同做法、共同目標。"
+  },
+  {
+    "id": "concept",
+    "name": "概念關係圖",
+    "group": "邏輯推理",
+    "layout": "concept",
+    "desc": "找出核心問題、兩種觀點及綜合結論。",
+    "fields": [
+      "核心問題",
+      "概念或觀點A",
+      "概念或觀點B",
+      "綜合結論"
+    ],
+    "example": "示範：遇到困難應怎麼做？比較求助與自己嘗試。"
+  },
+  {
+    "id": "decision",
+    "name": "決策分析圖",
+    "group": "邏輯推理",
+    "layout": "compare",
+    "desc": "比較兩種選擇的理由、利弊與後果，提出自己的決定。",
+    "fields": [
+      "選擇A",
+      "選擇B",
+      "做法｜A",
+      "做法｜B",
+      "優點｜A",
+      "優點｜B",
+      "缺點｜A",
+      "缺點｜B",
+      "可能結果｜A",
+      "可能結果｜B",
+      "我的決定與理由"
+    ],
+    "example": "示範：遇到不懂的內容，先自己想或向夥伴請教。"
+  },
+  {
+    "id": "fish",
+    "name": "魚骨圖因果分析法",
+    "group": "邏輯推理",
+    "layout": "fish",
+    "desc": "從不同因素推論事件結果，避免沒有證據的猜測。",
+    "fields": [
+      "人物因素",
+      "環境因素",
+      "行為因素",
+      "其他因素",
+      "結果"
+    ],
+    "example": "示範：思考主角克服挑戰的原因，以閱讀內容支持推論。"
+  },
+  {
+    "id": "six",
+    "name": "5W1H 六何法",
+    "group": "故事理解",
+    "layout": "six",
+    "desc": "用六個問題擷取資訊及推論。",
+    "fields": [
+      "Who 何人",
+      "When 何時",
+      "Where 何地",
+      "What 何事",
+      "Why 為何",
+      "How 如何"
+    ],
+    "example": "示範：誰開始修煉？為什麼？如何面對挑戰？"
+  },
+  {
+    "id": "mount",
+    "name": "故事山",
+    "group": "故事理解",
+    "layout": "mount",
+    "desc": "標記起始、發展、高潮、轉折與結局。",
+    "fields": [
+      "開端",
+      "發展",
+      "高潮",
+      "轉折",
+      "結局"
+    ],
+    "example": "示範：先選一個完整事件，再找出最緊張的時刻。"
+  },
+  {
+    "id": "relation",
+    "name": "人物關係圖",
+    "group": "故事理解",
+    "layout": "radial",
+    "desc": "以主角為中心，寫其他人物及其關係，可新增分支。",
+    "fields": [
+      "家人／親近人物",
+      "朋友／夥伴",
+      "協助者",
+      "對手或其他人物"
+    ],
+    "example": "示範：艾美與劉家人物的關係，請依閱讀內容說明。"
+  },
+  {
+    "id": "kwl",
+    "name": "KWL 閱讀策略",
+    "group": "閱讀歷程",
+    "layout": "three",
+    "desc": "讀前寫已知及疑問，讀後寫收穫。",
+    "fields": [
+      "K 已經知道",
+      "W 想知道",
+      "L 已經學會"
+    ],
+    "example": "示範：已知是奇幻小說；想知道修煉的意義；讀完再填收穫。"
+  },
+  {
+    "id": "sq3r",
+    "name": "SQ3R 閱讀法",
+    "group": "閱讀歷程",
+    "layout": "sequence",
+    "desc": "瀏覽、提問、閱讀、重述、複習。",
+    "fields": [
+      "Survey 瀏覽",
+      "Question 提問",
+      "Read 仔細閱讀",
+      "Recite 回想與重述",
+      "Review 複習"
+    ],
+    "example": "示範：先看章名，提出問題，再讀、回想並核對。"
+  },
+  {
+    "id": "orid",
+    "name": "ORID 焦點反思法",
+    "group": "反思表達",
+    "layout": "four",
+    "desc": "從客觀事實、感受、詮釋到決定。",
+    "fields": [
+      "O 客觀事實",
+      "R 個人感受",
+      "I 意義與啟發",
+      "D 未來決定"
+    ],
+    "example": "示範：艾美學修煉 → 我佩服勇氣 → 努力的價值 → 不輕易放棄。"
+  },
+  {
+    "id": "321",
+    "name": "3-2-1 閱讀反思法",
+    "group": "反思表達",
+    "layout": "three",
+    "desc": "三個發現、兩個深刻之處、一個疑問或行動。",
+    "fields": [
+      "3 個閱讀發現",
+      "2 個印象深刻之處",
+      "1 個疑問或行動"
+    ],
+    "example": "示範：列出三項讀到的資訊、兩個感受、一個想嘗試的行動。"
+  },
+  {
+    "id": "comic",
+    "name": "四格漫畫閱讀紀錄",
+    "group": "圖文創作",
+    "layout": "comic",
+    "desc": "以四格分鏡描繪情節，再寫每格說明。",
+    "fields": [
+      "起因",
+      "發展",
+      "高潮",
+      "結果"
+    ],
+    "example": "示範：依閱讀事件畫四個畫面，每格配一句自己的話。"
+  },
+  {
+    "id": "free",
+    "name": "自由圖文筆記",
+    "group": "圖文創作",
+    "layout": "free",
+    "desc": "以圖像、文字或關鍵詞自由記錄。",
+    "fields": [
+      "我的主題",
+      "關鍵詞",
+      "圖像說明",
+      "閱讀收穫"
+    ],
+    "example": "示範：畫一個印象最深的場景，再用文字說明。"
+  }
+], byId=Object.fromEntries(strategies.map(x=>[x.id,x])), $=x=>document.getElementById(x), key='fang.reading.station.v2', genres=[
+['冒險小說',['非日常的冒險或危險','以智慧或勇氣克服困難'],['timeline','mount','nine','flow']],
+['歷史小說',['以歷史事件或人物為題材','呈現特定時代社會風貌'],['timeline','relation','compare']],
+['武俠小說',['俠客、武功或門派','江湖恩怨、情義與抉擇'],['relation','mind','decision']],
+['偵探小說',['待解開的謎題或事件','觀察線索並進行推理'],['fish','six','timeline']],
+['奇幻小說',['魔法、超自然能力或神祕力量','異於現實的虛構世界設定'],['mind','nine','relation']]
+], groups=['九宮格法','心智圖法','康乃爾法','其他'], goals={basic:{min:30,max:50,rows:3,tip:'先畫圖或口述，再寫「一句故事＋一句感受＋一句生活經驗」。'},standard:{min:90,max:110,rows:6,tip:'破題約25字、感受約40字、生活連結約35字。'},advanced:{min:130,max:170,rows:9,tip:'說明人物選擇、原因與後果，提出自己的立場與生活行動。'}},checkNames=['掌握情節','說明感受與原因','連結生活經驗','說出自己的收穫','檢查錯別字與標點','符合建議字數'],rules=[['掌握故事情節',20],['表達個人感受',25],['連結生活經驗',25],['語句通順與組織',15],['字數、錯別字與標點',15]];
+let records=[], active=null, currentGroup='九宮格法', reviewing=null, dirty=false, storageOK=true, drawing=false, last=null, hasDrawing=false, drawToken=0;
+const copy=o=>JSON.parse(JSON.stringify(o));const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])), chars=s=>Array.from(String(s??'').replace(/\s/gu,'')), count=s=>chars(s).length, opt=(el,v,t)=>el.add(new Option(t??v,v));
+const getStrategy=id=>byId[id]||byId.nine, makeId=r=>JSON.stringify([r.seat,r.book,r.level,r.tool]);
+try{let x=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(x))records=x.map(clean)}catch(e){storageOK=false;records=[]}
+function persist(){try{localStorage.setItem(key,JSON.stringify(records));storageOK=true;return true}catch(e){storageOK=false;return false}}
+function status(t,id='status'){$(id).textContent=t}
+function download(name,data,mime){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:mime}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function backup(r){return JSON.stringify({format:'reading-station-v2',records:r},null,2)}
+function page(id){for(let s of ['home','work','teacher','print'])$(s).hidden=s!==id;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===id?'page':'false'));if(id==='home')renderOwn();if(id==='teacher')renderRecords();window.scrollTo({top:0,behavior:'instant'})}
+function leave(id){if(active&&dirty&&id!=='work'&&!confirm('目前筆記有尚未儲存的修改。確定先離開？（返回筆記仍保留記憶中的內容）'))return;page(id)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.page==='work'&&!active){page('home');alert('請先選座號、書名及筆記工具。');return}leave(b.dataset.page)});
+for(let i=1;i<=25;i++)opt($('seat'),String(i),i+'號');for(let g of genres)opt($('genre'),g[0]);for(let s of strategies)opt($('printTool'),s.id,s.name);
+genres.forEach(([name,features],i)=>features.forEach((f,j)=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=i+'-'+j;c.onchange=showTypes;l.className='check';l.append(c,document.createTextNode(f));$('typeChecks').append(l)}));
+function chosenTypes(){return [...$('typeChecks').querySelectorAll('input:checked')].map(x=>x.value)}
+function showTypes(){let a=chosenTypes(),scores=genres.map(([name,_,ids],i)=>({name,ids,n:a.filter(x=>x.startsWith(i+'-')).length}));$('typeResults').replaceChildren();for(let s of scores){let p=document.createElement('div');p.textContent=s.name+'　'+s.n+'/2';$('typeResults').append(p)}let n=Math.max(...scores.map(s=>s.n)),top=n?scores.filter(s=>s.n===n):[];let t=$('genre').value;let rec=t?genres.filter(g=>g[0]===t).flatMap(g=>g[2]):top.flatMap(s=>s.ids);$('recommend').textContent=(top.length?'特徵初步符合：'+top.map(x=>x.name).join('、')+'。':'請勾選特徵或直接填寫判斷。')+(rec.length?' 建議工具：'+[...new Set(rec)].map(id=>byId[id].name).join('、')+'。':'')+' 請以文本證據確認，並非自動判定答案。'}
+$('genre').onchange=showTypes;showTypes();$('updateGenre').onclick=()=>{if(!active){alert('先選擇一種閱讀筆記工具。');return}if(active.seat!==$('seat').value||active.book!==$('book').value.trim()||active.level!==$('level').value){alert('座號、書名及難度須與目前筆記一致。');return}active.genre=$('genre').value;active.genre2=$('genre2').value;active.features=chosenTypes();active.evidence=$('evidence').value;dirty=true;page('work');status('已更新小說類型與證據，請儲存作品。')};
+function renderCategories(){let el=$('categories');el.replaceChildren();let descriptions=['八個面向構思心得','中心主題與分支','關鍵詞、筆記、摘要','18種多元策略'];groups.forEach((g,i)=>{let b=document.createElement('button');b.className='category'+(g===currentGroup?' active':'');b.innerHTML='<strong>'+g+'</strong><span>'+descriptions[i]+'</span>';b.onclick=()=>{currentGroup=g;renderCategories()};el.append(b)});let list=$('toolList');list.replaceChildren();let gs=currentGroup==='其他'?[...new Set(strategies.slice(3).map(s=>s.group))]:[currentGroup];gs.forEach(g=>{let h=document.createElement('h3');h.textContent=g;let box=document.createElement('div');box.className='tools';strategies.filter(s=>s.group===g).forEach(s=>{let b=document.createElement('button');b.className='tool';b.innerHTML='<strong>'+esc(s.name)+'</strong><span>'+esc(s.desc)+'</span>';b.onclick=()=>start(s.id);box.append(b)});list.append(h,box);box.style.marginBottom='15px'})}
+renderCategories();
+function emptyRecord(tool){return {seat:$('seat').value,book:$('book').value.trim(),level:$('level').value,tool,genre:$('genre').value,genre2:$('genre2').value,features:chosenTypes(),evidence:$('evidence').value,scene:'',fields:getStrategy(tool).fields.map(label=>({label,text:''})),outline:'',essay:'',checks:checkNames.map(()=>false),drawing:'',status:'draft',updated:new Date().toISOString()}}
+function start(tool){if(!$('seat').value||!$('book').value.trim()){alert('請先選座號並填寫書名。');return}if(dirty&&active&&!confirm('開始新任務會取代尚未儲存的畫面，確定？'))return;let r=emptyRecord(tool),old=records.find(x=>makeId(x)===makeId(r));if(old){if(confirm('已有相同座號、書名、難度與工具的作品，讀取原作？'))r=copy(old);else return}load(r)}
+function load(r){active=copy(r);dirty=false;$('seat').value=r.seat;$('book').value=r.book;$('level').value=r.level;$('genre').value=r.genre||'';$('genre2').value=r.genre2||'';$('evidence').value=r.evidence||'';[...$('typeChecks').querySelectorAll('input')].forEach(c=>c.checked=(r.features||[]).includes(c.value));showTypes();
+let s=getStrategy(r.tool);$('workTitle').textContent=s.name;$('workIdentity').textContent=r.seat+'號｜《'+r.book+'》｜'+goals[r.level].min+'～'+goals[r.level].max+'字';$('workDesc').textContent=s.desc;$('example').textContent=s.example;$('storyChoice').hidden=r.book!=='修煉';$('scene').value=r.scene||'';$('outline').value=r.outline||'';$('essay').value=r.essay||'';$('writingHint').textContent=goals[r.level].tip;renderDiagram();$('toggleNotes').hidden=s.id!=='cornell';$('toggleNotes').textContent='遮住／顯示右欄';$('toggleNotes').setAttribute('aria-pressed','false');$('addNode').hidden=!['timeline','mind','relation','observe','free'].includes(s.id);checkNames.forEach((_,i)=>$('check'+i).checked=!!r.checks?.[i]);resetCanvas(r.drawing);refresh();status(r.status==='graded'?'老師評分：'+r.scores.reduce((a,b)=>a+b,0)+'；'+(r.comment||''):'完成後儲存或匯出作品。');page('work')}
+function mark(){dirty=true;refresh()}
+function layoutData(r,el,blank=false,editable=false){let s=getStrategy(r.tool);el.className='diagram '+s.layout;el.replaceChildren();function box(f,i){let d=document.createElement('div');d.className='field';let l=document.createElement(editable?'label':'b');l.textContent=f.label;d.append(l);
+if(editable){let t=document.createElement('textarea');t.id='f'+i;t.value=f.text||'';t.placeholder='寫關鍵詞或自己的話';l.htmlFor=t.id;t.oninput=()=>{active.fields[i].text=t.value;dirty=true;visualize(active)};d.append(t);if(['timeline','mind','relation','observe','free'].includes(s.id)){let a=document.createElement('div');a.className='mini-actions';[['↑',-1],['↓',1]].forEach(([name,offset])=>{let b=document.createElement('button');b.className='secondary';b.textContent=name;b.title='移動節點';b.disabled=i+offset<0||i+offset>=active.fields.length;b.onclick=()=>{let j=i+offset;[active.fields[i],active.fields[j]]=[active.fields[j],active.fields[i]];dirty=true;renderDiagram()};a.append(b)});let b=document.createElement('button');b.className='secondary';b.textContent='改名';b.onclick=()=>{let name=prompt('節點名稱',f.label);if(name?.trim()){active.fields[i].label=name.trim().slice(0,80);dirty=true;renderDiagram()}};a.append(b);let del=document.createElement('button');del.className='secondary';del.textContent='移除';del.disabled=active.fields.length===1;del.onclick=()=>{if(confirm('移除這個節點？')){active.fields.splice(i,1);dirty=true;renderDiagram()}};a.append(del);d.append(a)}}else{let p=document.createElement('div');p.className='printtext';p.textContent=blank?'':f.text||'';d.append(p)}return d}
+function center(){let c=document.createElement('div');c.className='center';c.textContent='《'+r.book+'》';return c}
+if(s.id==='cornell'){for(let t of ['提示／關鍵詞','閱讀筆記']){let h=document.createElement('div');h.className='colhead';h.textContent=t;el.append(h)}}
+r.fields.forEach((f,i)=>{if(s.id==='nine'&&i===4)el.append(center());el.append(box(f,i))});if(s.layout==='radial')el.append(center())}
+function renderDiagram(){layoutData(active,$('diagram'),false,true);visualize(active)}
+function visualize(r){
+let el=$('visualDiagram'),s=getStrategy(r.tool),l=s.layout,values=r.fields;el.hidden=!['radial','sequence','concept','fish','mount','venn'].includes(l);if(el.hidden)return;
+let W=640,H=270,parts=[],edge=(x,y,X,Y)=>parts.push('<path class="edge" d="M'+x+' '+y+' L'+X+' '+Y+'"/>'),short=(v,n)=>Array.from(v||'').slice(0,n).join('')+(Array.from(v||'').length>n?'…':''),label=(x,y,v,sz=13)=>parts.push('<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+sz+'">'+esc(v)+'</text>'),node=(x,y,w,h,f,main=false)=>{parts.push('<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="8" class="'+(main?'mainnode':'node')+'"/>');label(x,y-4,short(f.label,10),13);label(x,y+14,short(f.text||'＿＿＿',12),12)};
+if(l==='radial'){let cx=320,cy=135,n=Math.min(values.length,8),arr=values.slice(0,n).map((f,i)=>{let a=-Math.PI/2+i*2*Math.PI/n;return {f,x:cx+228*Math.cos(a),y:cy+99*Math.sin(a)}});arr.forEach(q=>edge(cx,cy,q.x,q.y));node(cx,cy,145,55,{label:'中心主題',text:r.book},true);arr.forEach(q=>node(q.x,q.y,145,45,q.f));if(values.length>8)label(320,264,'其餘節點請見下方完整表單',11)}
+if(l==='sequence'){let n=Math.min(values.length,8);W=640;H=120;for(let i=0;i<n;i++){let x=40+i*(560/Math.max(1,n-1));if(i)edge(40+(i-1)*(560/Math.max(1,n-1)),60,x,60);parts.push('<circle cx="'+x+'" cy="60" r="7" fill="#397b61"/>');label(x,i%2?87:22,short(values[i].label,7),12);label(x,i%2?105:39,short(values[i].text,7),11)}}
+if(l==='concept'){edge(320,48,156,130);edge(320,48,484,130);edge(156,130,320,220);edge(484,130,320,220);node(320,40,180,48,values[0],true);node(156,130,200,52,values[1]);node(484,130,200,52,values[2]);node(320,220,180,48,values[3],true)}
+if(l==='fish'){edge(30,135,515,135);[[100,45],[255,45],[100,225],[255,225]].forEach(([x,y],i)=>{edge(x,y,x+100,135);node(x,y,145,44,values[i])});node(555,135,150,55,values[4],true)}
+if(l==='mount'){let pts=[[80,224],[180,155],[320,48],[460,155],[560,224]];for(let i=1;i<5;i++)edge(...pts[i-1],...pts[i]);pts.forEach(([x,y],i)=>node(x,y,126,45,values[i],i===2))}
+if(l==='venn'){parts.push('<ellipse cx="227" cy="135" rx="190" ry="112" fill="#cde2f7" fill-opacity=".6" stroke="#79a5ca"/><ellipse cx="413" cy="135" rx="190" ry="112" fill="#d0ead5" fill-opacity=".6" stroke="#82ad87"/>');label(170,56,short(values[0].text||'對象A',12));label(470,56,short(values[1].text||'對象B',12));[[155,2],[320,3],[485,4]].forEach(([x,i])=>{label(x,133,values[i].label,13);label(x,155,short(values[i].text||'＿＿＿',10),12)})}
+el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(s.name)+'圖像摘要">'+parts.join('')+'</svg>'
+}
+$('toggleNotes').onclick=()=>{let hiding=$('toggleNotes').getAttribute('aria-pressed')==='false';$('toggleNotes').setAttribute('aria-pressed',String(hiding));$('toggleNotes').textContent=hiding?'顯示右欄':'遮住／顯示右欄';[...$('diagram').querySelectorAll('.field')].forEach((d,i)=>{if([1,3,5].includes(i))d.style.visibility=hiding?'hidden':'visible'})};
+$('addNode').onclick=()=>{if(active.fields.length>=20){alert('最多20個節點');return}let label=prompt('新節點名稱','新增重點');if(label?.trim()){active.fields.push({label:label.trim().slice(0,80),text:''});dirty=true;renderDiagram()}};
+const ctx=$('drawing').getContext('2d');ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#235f49';function resetCanvas(data=''){let token=++drawToken;ctx.clearRect(0,0,800,360);hasDrawing=false;if(active?.tool==='comic'){ctx.save();ctx.strokeStyle='#9eafa5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(400,0);ctx.lineTo(400,360);ctx.moveTo(0,180);ctx.lineTo(800,180);ctx.stroke();ctx.restore()}if(data){let im=new Image();im.onload=()=>{if(token!==drawToken)return;ctx.clearRect(0,0,800,360);ctx.drawImage(im,0,0,800,360);hasDrawing=true};im.src=data}}
+function point(e){let r=$('drawing').getBoundingClientRect();return [(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*360/r.height]}
+$('drawing').onpointerdown=e=>{drawing=true;last=point(e);$('drawing').setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(last[0],last[1],2,0,2*Math.PI);ctx.fillStyle='#235f49';ctx.fill();hasDrawing=true;dirty=true};$('drawing').onpointermove=e=>{if(!drawing)return;let p=point(e);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();last=p};$('drawing').onpointerup=$('drawing').onpointercancel=()=>drawing=false;
+$('clearDraw').onclick=()=>{if(confirm('清除目前畫布？')){resetCanvas();dirty=true}};$('imageBtn').onclick=()=>$('imageFile').click();$('imageFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>10*1024*1024){alert('請選10MB以下的PNG、JPEG或WebP。');e.target.value='';return}let token=++drawToken,u=URL.createObjectURL(f),im=new Image();im.onload=()=>{if(token!==drawToken){URL.revokeObjectURL(u);return}let scale=Math.min(800/im.width,360/im.height),w=im.width*scale,h=im.height*scale;ctx.clearRect(0,0,800,360);ctx.fillStyle='#fff';ctx.fillRect(0,0,800,360);ctx.drawImage(im,(800-w)/2,(360-h)/2,w,h);hasDrawing=true;dirty=true;URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);alert('圖片無法讀取')};im.src=u;e.target.value=''};
+$('bringNotes').onclick=()=>{let notes=active.fields.filter(f=>f.text.trim()).map(f=>f.label+'：'+f.text).join('\n');if(!notes){alert('請先完成至少一項閱讀筆記。');return}if($('outline').value&&!confirm('會取代現在的構思區，確定？'))return;$('outline').value=notes;mark()};
+function grid(el,s,rows){el.replaceChildren();let c=chars(s);for(let i=0;i<rows*20;i++){let sp=document.createElement('span');sp.textContent=c[i]||'';el.append(sp)}}
+checkNames.forEach((t,i)=>{let l=document.createElement('label'),c=document.createElement('input');c.id='check'+i;c.type='checkbox';c.onchange=mark;l.className='check';l.append(c,document.createTextNode(t));$('checks').append(l)});
+function refresh(){if(!active)return;let g=goals[active.level],n=count($('essay').value);$('count').textContent=n;$('count').className='count '+(n>=g.min&&n<=g.max?'ok':'warn');$('goal').textContent=n<g.min?'還可多寫 '+(g.min-n)+' 字':n>g.max?'可精簡 '+(n-g.max)+' 字':'達成目標！';$('progress').style.width=Math.min(100,n/g.min*100)+'%';grid($('paperPreview'),$('essay').value,g.rows);$('overflow').textContent=n>g.rows*20?'超出稿紙預覽的文字仍完整保留。':'稿紙 '+g.rows*20+' 格';$('checkCount').textContent='已勾選 '+checkNames.filter((_,i)=>$('check'+i).checked).length+'/6'}
+for(let id of ['essay','outline','scene'])$(id).oninput=mark;$('backHome').onclick=()=>leave('home');
+function collect(state){let r={...active,outline:$('outline').value,essay:$('essay').value,scene:$('scene').value,checks:checkNames.map((_,i)=>$('check'+i).checked),drawing:hasDrawing?$('drawing').toDataURL('image/jpeg',.82):'',status:state,updated:new Date().toISOString()};delete r.scores;delete r.comment;return r}
+function save(state){if(!active)return null;if(state==='submitted'&&!$('essay').value.trim()){status('請先寫完整心得。');return null}let old=records.find(r=>makeId(r)===makeId(active));if(old?.status==='graded'&&!confirm('此作品已有教師評分；重新儲存會清除該筆評分，確定？'))return null;let r=collect(state);records=records.filter(x=>makeId(x)!==makeId(r));records.push(r);active=copy(r);dirty=false;status(persist()?(state==='draft'?'已儲存草稿。':'作品已完成，請匯出JSON交給老師。'):'儲存失敗，請立即匯出JSON備份。');return r}
+$('save').onclick=()=>save('draft');$('submit').onclick=()=>save('submitted');$('exportOne').onclick=()=>{if(!active)return;let r=!dirty&&active.status==='graded'?active:collect(!dirty&&active.status==='submitted'?'submitted':'draft');download(r.seat+'號_閱讀作品.json',backup([r]),'application/json')};$('exportAll').onclick=()=>download('修煉閱讀站_全部作品.json',backup(records),'application/json');
+function text(v,n=30000){return String(v??'').slice(0,n)}function safeImage(v){return typeof v==='string'&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<2000000?v:''}
+function clean(r){if(!r||typeof r!=='object'||!/^([1-9]|1[0-9]|2[0-5])$/.test(String(r.seat))||!goals[r.level]||typeof r.book!=='string'||!r.book.trim()||r.book.length>80||!byId[r.tool]||!['draft','submitted','graded'].includes(r.status)||!Array.isArray(r.fields)||!r.fields.length||r.fields.length>20)throw Error('作品格式不符');let o={seat:String(r.seat),book:r.book.trim(),level:r.level,tool:r.tool,status:r.status,updated:text(r.updated,80),genre:genres.some(g=>g[0]===r.genre)?r.genre:'',genre2:text(r.genre2,120),evidence:text(r.evidence),features:Array.isArray(r.features)?r.features.filter(x=>typeof x==='string'&&/^[0-4]-[01]$/.test(x)):[],scene:text(r.scene,500),outline:text(r.outline),essay:text(r.essay),fields:r.fields.map(f=>({label:text(f?.label,80),text:text(f?.text)})),checks:checkNames.map((_,i)=>!!r.checks?.[i]),drawing:safeImage(r.drawing)};if(r.status==='graded'){if(!Array.isArray(r.scores)||r.scores.length!==5||r.scores.some((v,i)=>!Number.isInteger(v)||v<0||v>rules[i][1]))throw Error('評分格式不符');o.scores=r.scores;o.comment=text(r.comment)}return o}
+function migrate(r){return clean({...r,tool:'cornell',fields:[{label:'情節提示詞',text:r.cues?.[0]},{label:'情節筆記',text:r.intro},{label:'感受提示詞',text:r.cues?.[1]},{label:'感受筆記',text:r.feeling},{label:'生活提示詞',text:r.cues?.[2]},{label:'生活筆記',text:r.life},{label:'摘要',text:r.essay}]})}
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{let added=0,skipped=0,errors=[];for(let f of e.target.files){try{if(f.size>20*1024*1024)throw Error('檔案過大');let d=JSON.parse(await f.text());if(!Array.isArray(d.records)||!['reading-station-v2','606-reading-v1'].includes(d.format))throw Error('不支援的格式');let list=d.records.map(d.format==='606-reading-v1'?migrate:clean);for(let r of list){let i=records.findIndex(x=>makeId(x)===makeId(r));if(i>=0&&!confirm(r.seat+'號《'+r.book+'》已有相同工具作品，確定取代？')){skipped++;continue}if(i>=0)records[i]=r;else records.push(r);added++}}catch(err){errors.push(f.name+'：'+err.message)}}let ok=persist();status('匯入 '+added+' 筆、略過 '+skipped+' 筆。'+errors.join('；')+(ok?'':' 儲存失敗，請備份。'),'teacherStatus');e.target.value='';renderRecords();renderOwn()};
+const stateLabel={draft:'草稿',submitted:'待評閱',graded:'已評閱'};
+function recordLabel(r){return r.seat+'號｜《'+r.book+'》｜'+getStrategy(r.tool).name+'｜'+stateLabel[r.status]+'｜'+count(r.essay)+'字'+(r.scores?'｜'+r.scores.reduce((a,b)=>a+b,0)+'分':'')}
+function renderOwn(){let el=$('ownRecords');el.replaceChildren();let shown=records.filter(r=>!$('seat').value||r.seat===$('seat').value);if(!shown.length)el.textContent='尚無已儲存作品。';shown.forEach(r=>{let b=document.createElement('button');b.className='record';b.textContent=recordLabel(r);b.onclick=()=>{if(dirty&&!confirm('讀取會取代未儲存的筆記，確定？'))return;load(r)};el.append(b)})}$('seat').onchange=renderOwn;
+function renderRecords(){let el=$('records');el.replaceChildren();$('stats').textContent='共 '+records.length+' 筆｜待評 '+records.filter(r=>r.status==='submitted').length+'｜已評 '+records.filter(r=>r.status==='graded').length+'｜草稿 '+records.filter(r=>r.status==='draft').length;let q=$('search').value.trim(),st=$('filter').value;let shown=records.filter(r=>(st==='all'||st===r.status)&&recordLabel(r).includes(q)).sort((a,b)=>+a.seat-+b.seat);if(!shown.length)el.textContent='沒有符合條件的作品。';shown.forEach(r=>{let b=document.createElement('button');b.className='record';b.textContent=recordLabel(r);b.onclick=()=>review(r);el.append(b)})}
+$('search').oninput=renderRecords;$('filter').onchange=renderRecords;
+rules.forEach(([name,max],i)=>{let l=document.createElement('label'),v=document.createElement('input');l.textContent=name+'（'+max+'）';l.htmlFor='score'+i;v.id='score'+i;v.type='number';v.min=0;v.max=max;v.step=1;v.oninput=total;$('rubric').append(l,v)});
+function total(){let a=rules.map(([,max],i)=>{let v=$('score'+i).value,n=Number(v);return v!==''&&Number.isInteger(n)&&n>=0&&n<=max?n:NaN}),n=a.reduce((x,y)=>x+y,0);$('total').textContent=Number.isNaN(n)?'分數有誤':n;return a}
+function review(r){reviewing=makeId(r);$('review').hidden=false;$('reviewTitle').textContent=recordLabel(r);$('reviewBody').textContent='主要類型：'+(r.genre||'未填')+'　次要：'+(r.genre2||'')+'\n判斷證據：'+r.evidence+'\n'+r.fields.map(f=>f.label+'：'+f.text).join('\n')+'\n心得構思：'+r.outline+'\n完整心得：'+r.essay+'\n自我檢核：'+r.checks.filter(Boolean).length+'/6';let im=$('reviewImage');im.hidden=!r.drawing;if(r.drawing)im.src=r.drawing;else im.removeAttribute('src');rules.forEach((_,i)=>$('score'+i).value=r.scores?.[i]??0);$('comment').value=r.comment||'';total();$('review').scrollIntoView({behavior:'smooth'})}
+$('grade').onclick=()=>{let r=records.find(x=>makeId(x)===reviewing);if(!r)return;let scores=total();if(scores.some(Number.isNaN)){alert('請輸入規定範圍內整數。');return}r.scores=scores;r.comment=$('comment').value;r.status='graded';r.updated=new Date().toISOString();status(persist()?'評閱已儲存。':'儲存失敗，請匯出備份。','teacherStatus');renderRecords();review(r)};
+$('deleteRecord').onclick=()=>{if(reviewing&&confirm('確認刪除本機這筆作品？未備份無法復原。')){records=records.filter(r=>makeId(r)!==reviewing);reviewing=null;$('review').hidden=true;status(persist()?'已刪除。':'儲存失敗。','teacherStatus');renderRecords()}};
+function csvCell(v){let s=String(v??'');if(/^\s*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+$('csv').onclick=()=>{let rows=[['座號','書名','難度','工具','主要小說類型','次要特色','證據','狀態','字數',...rules.map(r=>r[0]),'總分','回饋','筆記','心得']];records.forEach(r=>rows.push([r.seat,r.book,r.level,getStrategy(r.tool).name,r.genre,r.genre2,r.evidence,stateLabel[r.status],count(r.essay),...(r.scores||['','','','','']),r.scores?r.scores.reduce((a,b)=>a+b,0):'',r.comment||'',r.fields.map(f=>f.label+'：'+f.text).join('\n'),r.essay]));download('修煉閱讀站_評閱.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+function printPage(r,blank=false){let s=getStrategy(r.tool),g=goals[r.level],el=$('printArea');el.innerHTML='<h1>「修煉」閱讀站｜'+esc(s.name)+'</h1><p>書名：'+esc(r.book)+'　座號：'+(blank?'＿＿':esc(r.seat))+'　姓名：＿＿＿＿　日期：＿＿＿＿</p><p>類型判斷：'+(blank?'＿＿＿＿＿＿':esc(r.genre||''))+'　證據：'+(blank?'＿＿＿＿＿＿＿＿＿＿':esc(r.evidence||''))+'</p><p>'+esc(s.desc)+'</p><div id="printDiagram"></div>';layoutData(r,$('printDiagram'),blank,false);if(!blank&&r.drawing){let im=document.createElement('img');im.alt='圖像筆記';im.src=r.drawing;el.append(im)}if(blank&&['comic','free'].includes(r.tool)){let p=document.createElement('p');p.textContent='可將圖像畫於筆記格內。';el.append(p)}el.insertAdjacentHTML('beforeend','<h2>閱讀心得（'+g.min+'～'+g.max+'字）</h2><div class="gridpaper" id="printGrid"></div>'+(!blank&&count(r.essay)>g.rows*20?'<p>續：'+esc(chars(r.essay).slice(g.rows*20).join(''))+'</p>':'')+'<p>字數：'+(blank?'＿＿＿':count(r.essay))+'　'+checkNames.map((t,i)=>(!blank&&r.checks?.[i]?'☑ ':'□ ')+t).join('　')+'</p><p>教師回饋：'+(blank?'＿＿＿＿＿＿＿＿＿＿＿＿＿＿':esc(r.comment||'＿＿＿＿＿＿＿＿'))+'</p>'+(r.scores?'<p>總分：'+r.scores.reduce((a,b)=>a+b,0)+' /100　'+rules.map(([n,m],i)=>esc(n)+' '+r.scores[i]+'/'+m).join('　')+'</p>':''));grid($('printGrid'),blank?'':r.essay,g.rows);window.print()}
+$('printBlank').onclick=()=>{let tool=$('printTool').value;printPage({book:$('printBook').value.trim()||'自選書籍',tool,level:$('printLevel').value,fields:getStrategy(tool).fields.map(label=>({label,text:''}))},true)};$('printOwn').onclick=()=>{if(active)printPage(collect('draft'))};$('printGrade').onclick=()=>{let r=records.find(x=>makeId(x)===reviewing);if(r)printPage(r)};
+renderOwn();renderRecords();if(!storageOK)alert('本機資料讀取失敗，請使用JSON備份還原。');window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+</script></body></html>
